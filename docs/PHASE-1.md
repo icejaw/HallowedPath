@@ -107,7 +107,8 @@ Pending in-game checks on a fresh run with `removeHexes=True` in the host log
 
 - [x] **0.7.0 playtest** — The player defeated the Anima Harvester after `hp_threshold` and received zero Hexes. The log confirmed ritual completion and a Mortal Portal return to Sky Meadow with four clears.
 - [x] **0.8.0 implementation** — The 0.7.0 playtest exposed a missing reward. Only the ordinary Reaper calls `DropCursedItems`. The Harvester uses `ChampRushReaper.DeathState` and the arena calls `SpawnCauldrons`. With Hex removal enabled, the host replaces that call with one independently rolled Hallowed pickup per participant at the upgraded shrine marker, `Rewards/RewardSpawnPoint (2)`.
-- [ ] Test `hp_threshold` solo and in co-op. Check the ground pickups and the host's `Harvester reward` lines before choosing either exit. Verify the count matches the number of participants, a loop can pay out again and disabling Hex removal restores the upgraded shrine without extra drops.
+- [x] **0.8.1 solo playtest** — After `hp_threshold`, the player saw one Hallowed item at the former upgraded shrine location. The host logged one participant and `Harvester reward 1/1 pickup=ItemIndex.RechargeableJump` (Earthbound Vessel).
+- [ ] Verify one pickup per participant in co-op, another payout on a later loop and the original upgraded shrine without extra drops when Hex removal is disabled.
 - [ ] Verify normal vision on Stage 5 and no Hallowed Shrine after the fight.
 - [ ] Play the Stage 2 trial with Pages. Check both exits, no Hex cleanup wave or Hallowed Shrine, and a usable free Concept Reliquary wherever one spawns.
 - [ ] Use Dark Alchemy on a Hallowed item and a yellow item. Each should yield two copies of one green item.
