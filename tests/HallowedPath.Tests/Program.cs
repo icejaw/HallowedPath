@@ -165,7 +165,11 @@ Check(InOrder(Target("RoR2.DirectorCard", "IsAvailable"), "RoR2.DirectorCard::sp
               "RoR2.DirectorCard::spawnCard") &&
       InOrder(Target(selection, "SumAllWeightsInCategory", selection + "/Category"), "RoR2.DirectorCard::IsAvailable") &&
       InOrder(Target(selection, "GenerateDirectorCardWeightedSelection"), selection + "::SumAllWeightsInCategory",
-              "RoR2.DirectorCard::IsAvailable"), "Both director passes respect Compulsion exclusions");
+              "RoR2.DirectorCard::IsAvailable"), "Both director passes respect Compulsion and Reliquary exclusions");
+var interactables = entry.Methods.Single(m => m.Name == "FilterInteractables");
+Check(interactables.Body.Instructions.Any(i => i.Operand as string == "iscHollowChest") &&
+      InOrder(interactables, "RoR2.SceneCatalog::GetSceneDefForCurrentScene", "RoR2.SceneDef::requiredExpansion",
+              "RoR2.DLC4Content::DLC4"), "Concept Reliquary filter checks the current expansion");
 const string descent = "RoR2.ShrineCatastropheBehavior";
 Check(InOrder(Target(descent, "Awake"), descent + "::purchaseInteraction") &&
       InOrder(Target(descent, "ActivateMajorCatastrophe", "RoR2.Interactor"),
@@ -216,6 +220,25 @@ Check(InOrder(ritualComplete, "RoR2.ChampRushOrbController::OpenPortal", "Hallow
       "Harvester victory requests the door sequence before offering the route choice");
 Check(!InOrder(createShortcut, "RoR2.Chat::SendBroadcastChat") && !InOrder(ritualComplete, "RoR2.Chat::SendBroadcastChat"),
       "Boss shortcuts and the Harvester door open without chat announcements");
+var wakeRoll = Target(progression, "TrySpawnWake", "RoR2.SceneDirector");
+Check(InOrder(Target(progression, "OnPrePopulateSceneServer", "RoR2.SceneDirector"),
+              progression + "::isWakeAllowed", progression + "::TrySpawnWake") &&
+      InOrder(wakeRoll, progression + "::hasWakeSpawned", "RoR2.WakeSpawnPoint::get_readOnlyInstancesList",
+              progression + "::wakeSpawnChancePerStage", progression + "::wakeSpawnCard",
+              "RoR2.DirectorCore::TrySpawnObject", progression + "::hasWakeSpawned",
+              progression + "::lastSpawnedWakeLoopIndex"), "Native Wake roll and loop bookkeeping");
+var wakeHook = entry.Methods.Single(m => m.Name == "EnsureBranchWake");
+Check(wakeRoll?.Parameters.Single().Name == "director" &&
+      wakeHook.Parameters.Count(p => p.Name.StartsWith("___") && game.GetType(progression).Fields.Any(f =>
+          f.Name == p.Name[3..] && p.ParameterType.FullName == f.FieldType.FullName + "&")) == 2,
+      "Wake postfix matches the native director argument and both loop fields");
+Check(InOrder(Target("RoR2.WakeController", "OnEnable"), "RoR2.WakeController::set_instance") &&
+      InOrder(Target("RoR2.WakeController", "Start"), "RoR2.WakeController::ChooseSpawnPoint",
+              "RoR2.WakeController::RollMainReward"), "Wake registers before selecting a map point and reward");
+Check(InOrder(wakeHook, "HallowedPath.Plugin::get_HostTrial", "RoR2.Run::get_stageClearCountInCurrentLoop",
+              "HallowedPath.TrialRoute::IsBranch", "RoR2.WakeController::get_instance",
+              progression + "::wakeSpawnCard", "RoR2.DirectorCore::TrySpawnObject"),
+      "Check host, stage, branch and existing Wake before placing an altar");
 const string provider = "RoR2.DLC4CatastropheProvider";
 const string teleporterStates = "EntityStates.TeleporterCatastrophe.DLC4.Teleporter.";
 Check(InOrder(Target("RoR2.DLC4ProgressionController", "TrySpawnShrineCatastrophe", "RoR2.SceneDirector"),
@@ -301,6 +324,16 @@ foreach (var (method, name, scene) in new[]
           $"{name} uses the shared test build for {scene}");
 }
 var stageTwoCommand = LocalCommand("SkipToStageTwo", "hp_stage2");
+var stageThreeCommand = LocalCommand("SkipToStageThree", "hp_stage3");
+Check(InOrder(stageThreeCommand, commands + "::CanSkip", "HallowedPath.Plugin::get_HostTrial",
+              commands + "::PrepareBranch", "RoR2.Run::set_NetworkstageClearCount", "RoR2.Run::SetRunStopwatch",
+              "RoR2.TeamManager::SetTeamLevel", commands + "::GiveStageThreeBuild", "RoR2.Stage::BeginAdvanceStage") &&
+      InOrder(stageTwoCommand, commands + "::PrepareBranch", "RoR2.Stage::BeginAdvanceStage") &&
+      InOrder(plugin.GetType(commands)?.Methods.Single(m => m.Name == "PrepareBranch"),
+              "RoR2.Run::CanPickStage", "HallowedPath.Plugin::PrepareBranchTest"),
+      "Stage 2 and Stage 3 commands validate branch before travel or gear changes");
+Check(stageThreeCommand?.Body.Instructions.All(i => i.OpCode != OpCodes.Stfld) == true,
+      "Direct Stage 3 test leaves the ordinary Stage 4 roll to the teleporter");
 Check(InOrder(plugin.GetType(commands)?.Methods.SingleOrDefault(m => m.Name == "CanSkip"),
               "UnityEngine.Networking.NetworkServer::get_active", "HallowedPath.Plugin::get_BossExitsActive",
               "RoR2.SceneDef::stageOrder", "RoR2.Run::stageClearCount", "RoR2.TeleporterInteraction::get_isIdle",
@@ -327,10 +360,10 @@ var gameCalls = plugin.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBod
         .Select(i => (Caller: m, Name: ((MethodReference)i.Operand).Name))).ToArray();
 Check(!gameCalls.Any(c => c.Name is "CompleteReaperFight" or "AdvanceStage"),
       "Never repeat fight completion or bypass Stage travel");
-Check(gameCalls.Where(c => c.Name == "BeginAdvanceStage").All(c => c.Caller == buildCommand || c.Caller == stageTwoCommand),
+Check(gameCalls.Where(c => c.Name == "BeginAdvanceStage").All(c => c.Caller == buildCommand || c.Caller == stageTwoCommand || c.Caller == stageThreeCommand),
       "Only debug commands can skip stages");
 Check(gameCalls.Where(c => c.Name is "set_NetworkstageClearCount" or "SetTeamLevel" or "SetRunStopwatch")
-               .All(c => c.Caller == buildCommand), "Only the shared boss test setup can set run progress");
+               .All(c => c.Caller == buildCommand || c.Caller == stageThreeCommand), "Only geared test commands can set run progress");
 foreach (var member in plugin.GetMemberReferences().Where(m => m.DeclaringType.Scope.Name == "RoR2"))
 {
     Check(member switch

@@ -14,7 +14,24 @@ internal sealed class TrialRoute
     internal string? Pending { get; private set; }
     internal bool Departing { get; private set; }
 
-    internal static bool IsHallowedStage(string? name) => name is Quagmire or Caverns or Basilica;
+    private string? testBranch;
+
+    internal static bool IsBranch(string? name) => name is Quagmire or Caverns;
+    internal static bool IsHallowedStage(string? name) => IsBranch(name) || name == Basilica;
+
+    // Only the host debug commands set this. Direct travel represents a
+    // committed Stage 2 portal exit without firing trial or reward events.
+    internal bool PrepareBranchTest(string branch, bool direct)
+    {
+        if (Spent || testBranch != null || !IsBranch(branch)) return false;
+        if (direct)
+        {
+            Spent = true;
+            Pending = branch;
+        }
+        else testBranch = branch;
+        return true;
+    }
 
     internal bool Arm()
     {
@@ -27,7 +44,8 @@ internal sealed class TrialRoute
     {
         if (!Armed) return;
         Armed = false;
-        Offer = chooseCaverns ? Caverns : Quagmire;
+        Offer = testBranch ?? (chooseCaverns ? Caverns : Quagmire);
+        testBranch = null;
     }
 
     internal string? TakePortalRequest()
@@ -48,6 +66,7 @@ internal sealed class TrialRoute
 
     internal void Arrive(string scene, int cleared)
     {
+        if (cleared != 1) testBranch = null;
         NextPortal = Pending == scene ? (cleared, scene) switch
         {
             (2, Quagmire or Caverns) => Basilica,

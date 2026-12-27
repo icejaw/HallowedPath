@@ -36,7 +36,7 @@ destination. Neither Pages nor a Bazaar visit commits a player to this path.
 - [ ] Start with standard stage order in Classic and Eclipse. Leave Simulacrum, Prismatic Trials and unsupported stage orders untouched. For initial co-op tests, install the same build on all peers.
 - [ ] Record an unmodified control run. Log scene, stage clear count, loop number, chosen exit and destination at each transition.
 - [x] Add [the host command](../README.md#skip-to-soulbound-threshold) to start a boss test with a Stage 4 build and either Stage 5 destination (0.3.0).
-- [ ] Add development shortcuts to force either Stage 3 roll.
+- [x] Add [host commands](../README.md#test-either-stage-3-branch) to force either Stage 3 roll or skip directly to a chosen branch (0.10.0).
 
 ### 2. Prove the two exits first
 
@@ -95,6 +95,14 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [x] Offer a Ritual Portal to the Basilica on either branch, then another from the Basilica to the Threshold. The ordinary exits always leave the path.
 - [ ] Verify the extra boss drops one conventional reward per player and that the trial grants the intended pickups in co-op.
 - [x] Replace Reincarnation with two optional boss shortcuts (0.9.0).
+
+#### Stage 3 playtests (0.10.0)
+
+- [x] Guarantee The Wake on both Stage 3 branches. Keep a native spawn if present and use the game's altar and spawn points otherwise.
+- [x] Filter Concept Reliquaries out of non-DLC4 interactable rolls. Leave free Pages alone.
+- [ ] Run `hp_stage3 quagmire` and `hp_stage3 caverns` separately. Verify two clears, one Ancient Sepulcher and both exits. Confirm the event can be played or skipped. Check host logs for `Placed The Wake` or `The Wake already present`.
+- [ ] Use `hp_stage2 quagmire` and `hp_stage2 caverns` to test each route through the shrine. Check the chosen destination, ordinary exit and trial rewards. Repeat after an earlier Wake if possible.
+- [ ] Verify free Pages still appear on ordinary maps, Concept Reliquaries only appear on Hallowed maps, and disabling `StageTwoTrial` restores normal placement.
 
 ### 4. Remove Hexes
 
@@ -185,6 +193,6 @@ These are investigation points from the locally installed game, Steam build 2724
 
 ## After the route works
 
-Before public release, playtest Hex removal and finish item and event isolation. Guarantee The Wake on both Stage 3 maps, implement the Basilica rewards, and verify the reward totals. Keep the optional Mimic changes in a separate task. Leave the Three Gongs and new cinematics for a future release.
+Before public release, playtest Hex removal and finish item and event isolation. Playtest The Wake on both Stage 3 maps, implement the Basilica rewards, and verify the reward totals. Keep the optional Mimic changes in a separate task. Leave the Three Gongs and new cinematics for a future release.
 
 **Stop condition** — All four branch and boss combinations reach a correct Stage 5. Ordinary progression works both when ignoring the shrine and when finishing its trial and taking the normal teleporter. Moon and loop choices remain intact. Record traces for each route before changing the loot economy.

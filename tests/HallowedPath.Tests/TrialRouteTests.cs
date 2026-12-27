@@ -61,6 +61,38 @@ internal static class TrialRouteTests
             r.Arrive(arrival, cleared);
             check(r.TakePortalRequest() == null && r.Spent && r.Pending == null, "no stale portal after unexpected exit");
         }
+        foreach (string branch in new[] { Quagmire, Caverns })
+        {
+            var skip = new TrialRoute();
+            check(skip.PrepareBranchTest(branch, true) && skip.Pending == branch && skip.Spent && !skip.Armed,
+                  "Stage 3 skip commits just the chosen route");
+            check(!skip.PrepareBranchTest(branch, false) && !skip.Arm(), "skip grants no second trial");
+            skip.Arrive(branch, 2);
+            check(skip.TakePortalRequest() == Basilica && skip.TakePortalRequest() == null, "one Basilica offer after skip");
+            skip.Depart(true, Basilica);
+            skip.Arrive(Basilica, 3);
+            check(skip.TakePortalRequest() == BossRoute.Threshold, "normal route after skip");
+
+            foreach (bool takePortal in new[] { false, true })
+            {
+                var forced = new TrialRoute();
+                check(forced.PrepareBranchTest(branch, false) && !forced.Spent && forced.Pending == null,
+                      "forcing the roll leaves the trial optional");
+                forced.Arrive("goolake", 1);
+                check(forced.Arm(), "trial still required");
+                forced.CompleteTrial(branch != Caverns);
+                check(forced.Offer == branch, "forced branch overrides opposite random roll");
+                forced.Depart(takePortal, takePortal ? branch : "frozenwall");
+                forced.Arrive(takePortal ? branch : "frozenwall", 2);
+                check(forced.TakePortalRequest() == (takePortal ? Basilica : null), "only portal continues forced route");
+            }
+        }
+        foreach (var invalid in new[] { "", Basilica, "goolake", BossRoute.Threshold })
+        {
+            var route = new TrialRoute();
+            check(!route.PrepareBranchTest(invalid, true) && !route.PrepareBranchTest(invalid, false) &&
+                  !route.Spent && route.Pending == null, "invalid test branch leaves the trial untouched");
+        }
         check(IsHallowedStage(Quagmire) && IsHallowedStage(Caverns) && IsHallowedStage(Basilica) &&
               !IsHallowedStage("goolake") && !IsHallowedStage(BossRoute.Meadow), "ordinary stage filter");
     }

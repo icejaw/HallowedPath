@@ -13,16 +13,6 @@ public sealed partial class Plugin
     private const float DescentScale = 1.5f;
     private AsyncOperationHandle<GameObject> compulsionHandle;
 
-    // The game resolves lazy spawn cards in IsAvailable. Exclude both variants
-    // before weights are summed so they never consume an interactable roll.
-    private static void ExcludeCompulsion(DirectorCard __instance, ref bool __result)
-    {
-        if (__result && instance is { trialEnabled: true } &&
-            __instance.spawnCard is InteractableSpawnCard card && card &&
-            card.name is "iscShrineCompulsion" or "iscShrineCompulsionRare")
-            __result = false;
-    }
-
     private void InstallDescentVisuals()
     {
         try

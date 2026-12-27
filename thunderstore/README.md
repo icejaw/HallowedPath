@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.9.3 · Boss shortcuts**
+**0.10.0 · The Wake on Stage 3**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -25,6 +25,17 @@ Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
+
+## The Wake and Concept Reliquaries
+
+With `StageTwoTrial` enabled, Tenebrous Quagmire and Damp Caverns each
+offer The Wake on Stage 3, even if one appeared earlier in the loop.
+Start the event at the Ancient Sepulcher or skip it. Both stage exits
+remain available after the teleporter event.
+
+Concept Reliquaries can only roll on Hallowed Concepts stages. They keep
+their normal spawn weights there. Free Page pickups remain available on
+other stages.
 
 ## Boss shortcuts
 
@@ -90,6 +101,24 @@ or Pages and makes no changes to your level or timer.
 Look for the enlarged bound stone, the Descent symbol and the standard
 interaction highlight. Activate the shrine to test its rewards and trial.
 
+### Test either Stage 3 branch
+
+Use one command per fresh run with `StageTwoTrial` enabled.
+
+| Command | Where you arrive | What to test |
+|---|---|---|
+| `hp_stage3 quagmire` | Tenebrous Quagmire | The Wake and both exits |
+| `hp_stage3 caverns` | Damp Caverns | The Wake and both exits |
+| `hp_stage2 quagmire` | Ordinary Stage 2 | The trial's Ritual Portal goes to Quagmire |
+| `hp_stage2 caverns` | Ordinary Stage 2 | The trial's Ritual Portal goes to Caverns |
+
+The direct Stage 3 skip sets the clock to 12 minutes and the team to
+level 10. Each connected player receives 17 white items and five greens.
+It skips the shrine and grants no Page or book. After charging the
+teleporter, take the normal exit to Stage 4 or the Ritual Portal to Lurid
+Basilica. The Stage 2 commands leave the shrine optional and give no
+gear. Plain `hp_stage2` keeps the normal 50/50 roll.
+
 ### Test the workshop and Logbook portals
 
 Enable `BossShortcuts` and use one command on a fresh Stage 1. Both commands
@@ -127,7 +156,8 @@ Use an isolated BepInExPack profile with Hallowed Concepts enabled in
 standard-order Classic or Eclipse. For co-op testing, use matching builds
 on all peers. Read the host's `BepInEx/LogOutput.log` for route events.
 Change `BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to apply.
-`StageTwoTrial` controls the shrine changes, trial portals and stage pools.
+`StageTwoTrial` controls the shrine changes, trial portals, stage pools,
+Stage 3 Wake guarantee and Concept Reliquary placement.
 Set `BossShortcuts` to false to restore Reincarnation and disable both shortcuts.
 Set `RemoveHexes` to false to restore vanilla Hexes and challenges. `BossExits`
 is the master progression switch. `TraceProgression` controls host logging.

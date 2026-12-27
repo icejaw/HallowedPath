@@ -33,7 +33,8 @@ public sealed partial class Plugin
             Patch(typeof(Run), nameof(Run.PickNextStageScene), nameof(FilterOrdinaryStages));
             Patch(typeof(BazaarController), "SetUpSeerStations", nameof(FilterSeers), transpiler: true);
             Patch(typeof(SceneExitController), nameof(SceneExitController.Begin), nameof(AllowExit));
-            Patch(typeof(DirectorCard), nameof(DirectorCard.IsAvailable), nameof(ExcludeCompulsion), postfix: true);
+            Patch(typeof(DirectorCard), nameof(DirectorCard.IsAvailable), nameof(FilterInteractables), postfix: true);
+            Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(EnsureBranchWake), postfix: true);
             trialInstalled = true;
             Logger.LogInfo("Stage 2 trial hooks installed.");
             InstallDescentVisuals();
@@ -41,6 +42,74 @@ public sealed partial class Plugin
         catch (Exception ex)
         {
             Logger.LogError($"Stage 2 trial unavailable. Keeping vanilla shrine behavior. {ex}");
+        }
+    }
+
+    // IsAvailable resolves lazy spawn cards before the director sums weights.
+    // Exclude only the named cards, leaving unrelated rolls and free Pages alone.
+    private static void FilterInteractables(DirectorCard __instance, ref bool __result)
+    {
+        if (!__result || instance is not { trialEnabled: true } ||
+            __instance.spawnCard is not InteractableSpawnCard card || !card) return;
+
+        if (card.name is "iscShrineCompulsion" or "iscShrineCompulsionRare")
+            __result = false;
+        else if (card.name == "iscHollowChest")
+        {
+            var scene = SceneCatalog.GetSceneDefForCurrentScene();
+            if (scene && scene.requiredExpansion != DLC4Content.DLC4 && !TrialRoute.IsHallowedStage(scene.cachedName))
+                __result = false;
+        }
+    }
+
+    // The game stops rolling after a successful spawn, so 100% would miss
+    // this stage when a Wake already appeared earlier. Keep any native spawn.
+    private static void EnsureBranchWake(DLC4ProgressionController __instance, SceneDirector director,
+        ref bool ___hasWakeSpawned, ref int ___lastSpawnedWakeLoopIndex)
+    {
+        if (!HostTrial || !director || !director.teleporterSpawnCard) return;
+        var run = Run.instance;
+        var scene = SceneCatalog.GetSceneDefForCurrentScene();
+        if (!run || run.stageClearCountInCurrentLoop != 2 || !scene || !TrialRoute.IsBranch(scene.cachedName)) return;
+
+        var plugin = instance!;
+        if (WakeController.instance)
+        {
+            if (plugin.trace) plugin.Logger.LogInfo($"The Wake already present. scene={scene.cachedName}");
+            return;
+        }
+
+        try
+        {
+            var points = WakeSpawnPoint.readOnlyInstancesList;
+            var core = DirectorCore.instance;
+            var card = __instance.wakeSpawnCard;
+            if (!core || !card || points.Count == 0 || !points[0])
+            {
+                plugin.Logger.LogWarning($"Cannot place The Wake in {scene.cachedName}. Missing director, card or spawn point.");
+                return;
+            }
+
+            // The altar selects and synchronizes its final location in Start.
+            // Use a map marker for initial placement so a failed random node
+            // search cannot prevent the event. Leave activation to the player.
+            var rule = new DirectorPlacementRule
+            {
+                placementMode = DirectorPlacementRule.PlacementMode.Direct,
+                position = points[0].transform.position
+            };
+            if (!core.TrySpawnObject(new DirectorSpawnRequest(card, rule, __instance.rng)))
+            {
+                plugin.Logger.LogWarning($"The Wake failed to spawn in {scene.cachedName}.");
+                return;
+            }
+            ___hasWakeSpawned = true;
+            ___lastSpawnedWakeLoopIndex = run.loopClearCount;
+            if (plugin.trace) plugin.Logger.LogInfo($"Placed The Wake. scene={scene.cachedName}");
+        }
+        catch (Exception ex)
+        {
+            plugin.Logger.LogWarning($"Could not place The Wake in {scene.cachedName}. {ex}");
         }
     }
 
@@ -60,6 +129,19 @@ public sealed partial class Plugin
         ritualPortal = null;
         if (trial.NextPortal == null) ReleaseRitualCard();
         else if (trace) Logger.LogInfo($"Hallowed path entered. scene={scene.cachedName} nextPortal={trial.NextPortal}");
+    }
+
+    internal static bool PrepareBranchTest(string branch, bool direct)
+    {
+        if (!HostTrial || !instance!.trial.PrepareBranchTest(branch, direct)) return false;
+        if (direct) instance.RetainRitualCard();
+        return true;
+    }
+
+    private void RetainRitualCard()
+    {
+        try { ritualHandle = Addressables.LoadAssetAsync<InteractableSpawnCard>(RitualCardKey); }
+        catch (Exception ex) { Logger.LogWarning($"Could not retain the Ritual Portal card. {ex}"); }
     }
 
     private void ReleaseRitualCard()
@@ -113,9 +195,7 @@ public sealed partial class Plugin
             !dlc.catastropheProvider.WillTriggerMajorCatastrophe() || !plugin.trial.Arm()) return;
 
         plugin.trialTeleporter = tp;
-        // Retain the same native portal across the next two scene loads.
-        try { plugin.ritualHandle = Addressables.LoadAssetAsync<InteractableSpawnCard>(RitualCardKey); }
-        catch (Exception ex) { plugin.Logger.LogWarning($"Could not retain the Ritual Portal card. {ex}"); }
+        plugin.RetainRitualCard();
         // Use the same per-player pickups and book deduplication as a completed Wake quest.
         var book = DLC4Content.KeyItems.CursedBook;
         bool rewards = book && Run.instance.IsKeyItemAvailable(book.keyItemIndex) && dlc.pagePickupDropTable;

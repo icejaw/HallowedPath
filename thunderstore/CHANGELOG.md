@@ -1,3 +1,9 @@
+# 0.10.0
+
+- Guaranteed The Wake on Tenebrous Quagmire and Damp Caverns on Stage 3. Starting the event remains optional.
+- Restricted Concept Reliquaries to Hallowed Concepts stages. The ordinary free Page pickups are unchanged.
+- Added `hp_stage3 quagmire` and `hp_stage3 caverns` for direct testing with a level 10 build. Use `hp_stage2 quagmire` or `hp_stage2 caverns` to choose the trial portal destination and play through the shrine.
+
 # 0.9.3
 
 - Removed the chat announcements for the Ritual Portal in Providence's workshop and the door after the Anima Harvester fight.

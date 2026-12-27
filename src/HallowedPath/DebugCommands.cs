@@ -13,8 +13,11 @@ internal static class DebugCommands
     private const string ThresholdUsage = "hp_threshold [meadow|hatchery] — host only, from a fresh Stage 1. " +
                                           "Give all players a test build and enter Soulbound Threshold.";
 
-    private const string StageTwoUsage = "hp_stage2 — host only, from a fresh Stage 1. " +
-                                         "Enter the normal Stage 2 to test the Shrine of Descent.";
+    private const string StageTwoUsage = "hp_stage2 [quagmire|caverns] — host only, from a fresh Stage 1. " +
+                                         "Enter Stage 2 and optionally choose its Ritual Portal destination.";
+
+    private const string StageThreeUsage = "hp_stage3 <quagmire|caverns> — host only, from a fresh Stage 1. " +
+                                           "Enter the chosen Hallowed stage with a Stage 3 build.";
 
     private const string HatcheryUsage = "hp_hatchery — host only, from a fresh Stage 1. " +
                                          "Give all players a test build and enter Helminth Hatchery.";
@@ -26,11 +29,6 @@ internal static class DebugCommands
     [ConCommand(commandName = "hp_stage2", flags = ConVarFlags.None, helpText = StageTwoUsage)]
     private static void SkipToStageTwo(ConCommandArgs args)
     {
-        if (args.Count != 0)
-        {
-            Debug.Log(StageTwoUsage);
-            return;
-        }
         if (!CanSkip(args, "hp_stage2", out var run, out var stage, out _)) return;
         if (!Plugin.HostTrial)
         {
@@ -48,8 +46,54 @@ internal static class DebugCommands
             return;
         }
 
+        if (args.Count > 0 && !PrepareBranch(args, run, false, out _)) return;
         stage.BeginAdvanceStage(next);
         Debug.Log($"HallowedPath test: entering Stage 2, scene={next.cachedName}.");
+    }
+
+    [ConCommand(commandName = "hp_stage3", flags = ConVarFlags.None, helpText = StageThreeUsage)]
+    private static void SkipToStageThree(ConCommandArgs args)
+    {
+        if (!CanSkip(args, "hp_stage3", out var run, out var stage, out var inventories)) return;
+        if (!Plugin.HostTrial)
+        {
+            Debug.Log("Enable StageTwoTrial and restart before using hp_stage3.");
+            return;
+        }
+        if (!PrepareBranch(args, run, true, out var scene)) return;
+
+        // Departing Stage 1 adds the second clear. The destination teleporter
+        // rolls ordinary Stage 4 while the trial route offers Lurid Basilica.
+        run.NetworkstageClearCount = 1;
+        run.SetRunStopwatch(12 * 60);
+        TeamManager.instance.SetTeamLevel(TeamIndex.Player, 10);
+        foreach (var inventory in inventories) GiveStageThreeBuild(inventory);
+        stage.BeginAdvanceStage(scene);
+        Debug.Log($"HallowedPath test: entering {scene.cachedName}, players={inventories.Count}.");
+    }
+
+    private static bool PrepareBranch(ConCommandArgs args, Run run, bool direct, out SceneDef scene)
+    {
+        var branch = args.Count == 1 ? args.GetArgString(0).ToLowerInvariant() switch
+        {
+            "quagmire" => TrialRoute.Quagmire,
+            "caverns" => TrialRoute.Caverns,
+            _ => null
+        } : null;
+        if (branch == null)
+        {
+            scene = null!;
+            Debug.Log(direct ? StageThreeUsage : StageTwoUsage);
+            return false;
+        }
+        scene = SceneCatalog.GetSceneDefFromSceneName(branch);
+        if (!scene || !run.CanPickStage(scene) || !Plugin.PrepareBranchTest(branch, direct))
+        {
+            Debug.Log("The requested Hallowed branch is unavailable.");
+            return false;
+        }
+        if (!direct) Debug.Log($"HallowedPath test: Stage 2 Ritual Portal target={branch}.");
+        return true;
     }
 
     [ConCommand(commandName = "hp_threshold", flags = ConVarFlags.None, helpText = ThresholdUsage)]
@@ -176,6 +220,28 @@ internal static class DebugCommands
             return false;
         }
         return true;
+    }
+
+    private static void GiveStageThreeBuild(Inventory inventory)
+    {
+        void Give(ItemDef item, int count = 1) => inventory.GiveItemPermanent(item, count);
+
+        // 17 common, 5 uncommon. No simulated Page, book or event rewards.
+        Give(Items.Syringe, 2);
+        Give(Items.CritGlasses, 2);
+        Give(Items.Hoof, 2);
+        Give(Items.SprintBonus);
+        Give(Items.Bear);
+        Give(Items.ArmorPlate);
+        Give(Items.Medkit);
+        Give(Items.Crowbar, 5);
+        Give(Items.StickyBomb);
+        Give(Items.NearbyDamageBonus);
+        Give(Items.Feather);
+        Give(Items.Missile);
+        Give(Items.ChainLightning);
+        Give(Items.FireRing);
+        Give(Items.IceRing);
     }
 
     private static void GiveBuild(Inventory inventory)
