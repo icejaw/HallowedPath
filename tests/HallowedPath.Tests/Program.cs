@@ -188,6 +188,24 @@ if (File.Exists(catalog))
           "Compulsion prefab address in the installed game catalog");
 }
 
+Check(InOrder(Target(descent, "OnEnable"), "RoR2.InstanceTracker::Add"), "Descent enable hook");
+Check(!InOrder(entry.Methods.Single(m => m.Name == "ResetTrial"), "HallowedPath.Plugin::ReleaseDescentVisuals") &&
+      InOrder(entry.Methods.Single(m => m.Name == "OnDestroy"), "HallowedPath.Plugin::ReleaseDescentVisuals"),
+      "Donor remains available across runs and releases on plugin unload");
+Check(InOrder(Target("RoR2.BossGroup", "OnDefeatedServer"), "RoR2.BossGroup::DropRewards",
+              "RoR2.BossGroup::onBossGroupDefeatedServer"), "Boss defeat follows rewards");
+Check(InOrder(Target("RoR2.SolusWebMissionController", "SpawnExitPortal"),
+              "RoR2.SolusWebMissionController::EscapePortalPos", "RoR2.SolusWebMissionController::SpawnPortal",
+              "RoR2.SolusWebMissionController::VoidPortalSpawnDelay"), "Solus victory opens ordinary exit before delayed portal");
+Check(InOrder(Target("RoR2.ShopTerminalBehavior", "Start"), "RoR2.ShopTerminalBehavior::GenerateNewPickupServer"),
+      "Dedicated page shop can be disabled before generation");
+var completionCheck = Target("RoR2.Util", "HasCollectedBook", "RoR2.TeamIndex", "System.Boolean");
+Check(completionCheck?.Body.Instructions.Count(i => i.OpCode == OpCodes.Callvirt && i.Operand is MethodReference method &&
+      method.FullName == "System.Int32 RoR2.Inventory::GetItemCountPermanent(RoR2.ItemDef)") == 2,
+      "Both N'Tormat inventory checks are patchable");
+Check(InOrder(entry.Methods.Single(m => m.Name == "CreateShortcut"), "RoR2.Run::nextStageScene",
+              "RoR2.CursedBookSacrificeZone::instanceList", "RoR2.SpawnCard::DoSpawn",
+              "RoR2.SceneExitController::destinationScene"), "Save return and resolve location before creating shortcut");
 const string provider = "RoR2.DLC4CatastropheProvider";
 const string teleporterStates = "EntityStates.TeleporterCatastrophe.DLC4.Teleporter.";
 Check(InOrder(Target("RoR2.DLC4ProgressionController", "TrySpawnShrineCatastrophe", "RoR2.SceneDirector"),

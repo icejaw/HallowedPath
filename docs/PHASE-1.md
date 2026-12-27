@@ -17,7 +17,9 @@
 | Lurid Basilica | Take the regular teleporter or Ritual Portal | Standard Stage 5 or Soulbound Threshold, respectively |
 | Anima Harvester defeated | Take the Mortal Portal | Standard Stage 5 |
 | Anima Harvester defeated | Enter the broken doorway | Terminal Lucidity |
-| Echo of Providence defeated | Collect rewards and leave | Same standard Stage 5 |
+| Echo of Providence defeated via Basilica | Collect rewards and leave | Same standard Stage 5 |
+| Hatchery teleporter boss defeated, Providence alive | Take the workshop portal | Terminal Lucidity with the original final teleporter |
+| Solus Heart defeated, Harvester alive | Take the delayed portal beside the Logbook | Soulbound Threshold with a Mortal Portal back to the Solus exit destination |
 | Sky Meadow or eligible Helminth Hatchery | Use the Primordial Teleporter | Normal moon or loop choice |
 
 The team can activate the shrine once per run. Each Ritual Portal advances
@@ -92,7 +94,7 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [x] Use native Page and book pickups at activation when key items are available. Keep the extra boss's own loot. Suppress Page-driven lesser catastrophes after leaving the trial for an ordinary stage.
 - [x] Offer a Ritual Portal to the Basilica on either branch, then another from the Basilica to the Threshold. The ordinary exits always leave the path.
 - [ ] Verify the extra boss drops one conventional reward per player and that the trial grants the intended pickups in co-op.
-- [ ] Address alternate early boss access through Reincarnation separately.
+- [x] Replace Reincarnation with two optional boss shortcuts (0.9.0).
 
 ### 4. Remove Hexes
 
@@ -131,7 +133,16 @@ original model in place. Other sources of Pages are unchanged.
 - [ ] Check normal and Hallowed stages for stray Compulsion spawns. Verify free Pages remain obtainable.
 - [ ] Restart with `StageTwoTrial` disabled and verify the vanilla model and Compulsion spawns return.
 
-### 6. Run the acceptance tests
+- [ ] Repeat `hp_stage2` after returning to the title screen. The original model returned in a second run during testing. Version 0.9.0 retains the donor until plugin unload and applies the swap on enable.
+
+### 6. Check the boss shortcuts (0.9.0)
+
+- [ ] Check that the Reincarnation cauldrons are absent and that N'Tormat can be completed without that Page. Disable `BossShortcuts` and verify the original Page and shops return.
+- [ ] From an ordinary Hatchery arrival, defeat the teleporter boss. Check the workbench portal, original final teleporter after Providence and normal Hatchery exit on separate runs.
+- [ ] Defeat Solus Heart and wait about seven seconds after the ordinary portal opens. Check that the Logbook is accessible. Compare the normal exit to the Mortal Portal after either boss.
+- [ ] Defeat only the Harvester, then loop. Check the Logbook portal stays closed and the workshop portal is available. Reverse the kills and check the opposite. Defeat both to block both. Start a new run to restore both.
+
+### 7. Run the acceptance tests
 
 | Test | Expected result |
 |---|---|

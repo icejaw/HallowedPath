@@ -27,8 +27,8 @@ public sealed partial class Plugin
     {
         try
         {
-            // Awake runs once per shrine on each peer, including late joiners.
-            Patch(typeof(ShrineCatastropheBehavior), "Awake", nameof(OnDescentCreated), postfix: true);
+            // Also handle shrines re-enabled after a trip to the title screen.
+            Patch(typeof(ShrineCatastropheBehavior), "OnEnable", nameof(OnDescentCreated), postfix: true);
         }
         catch (Exception ex)
         {
@@ -47,11 +47,22 @@ public sealed partial class Plugin
         if (instance is not { trialEnabled: true } plugin) return;
         try
         {
+            // Retain the donor while the plugin is loaded. Later runs can
+            // apply its meshes immediately, even when the load is already done.
+            if (plugin.compulsionHandle.IsValid() && plugin.compulsionHandle.IsDone &&
+                (plugin.compulsionHandle.Status != AsyncOperationStatus.Succeeded || !plugin.compulsionHandle.Result))
+                plugin.ReleaseDescentVisuals();
             if (!plugin.compulsionHandle.IsValid())
                 plugin.compulsionHandle = Addressables.LoadAssetAsync<GameObject>(CompulsionKey);
-            plugin.compulsionHandle.Completed += operation =>
+
+            var run = Run.instance;
+            if (plugin.compulsionHandle.IsDone) Apply(plugin.compulsionHandle);
+            else plugin.compulsionHandle.Completed += Apply;
+
+            void Apply(AsyncOperationHandle<GameObject> operation)
             {
-                if (!__instance || !plugin.trialEnabled || !operation.Equals(plugin.compulsionHandle)) return;
+                if (!__instance || !plugin.trialEnabled || !ReferenceEquals(run, Run.instance) ||
+                    !operation.Equals(plugin.compulsionHandle)) return;
                 try
                 {
                     if (operation.Status != AsyncOperationStatus.Succeeded || !operation.Result)
@@ -63,7 +74,7 @@ public sealed partial class Plugin
                 {
                     plugin.Logger.LogWarning($"Could not apply the Shrine of Descent model. {ex}");
                 }
-            };
+            }
         }
         catch (Exception ex)
         {
@@ -79,6 +90,14 @@ public sealed partial class Plugin
         var symbol = source?.Find("SymbolContainer/Symbol");
         if (!original || !highlight || !shrine.symbolTransform || !source || !symbol)
             throw new InvalidOperationException("Unexpected shrine hierarchy.");
+
+        var existing = shrine.transform.Find("DescentModel");
+        if (existing)
+        {
+            original!.enabled = false;
+            existing!.gameObject.SetActive(true);
+            return;
+        }
 
         // Reference only the two render meshes and their shared materials. Leave
         // Descent's collider, purchase logic, ping and network identity in place.

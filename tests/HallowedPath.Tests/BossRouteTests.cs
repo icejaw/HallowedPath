@@ -66,5 +66,41 @@ internal static class BossRouteTests
         route.FinishHarvester();
         route.Arrive("bazaar", 4, null);
         check(route.Current == Phase.Outside && route.Destination == null, "unexpected exit clears pending route");
+
+        foreach (bool harvester in new[] { false, true })
+        foreach (bool providence in new[] { false, true })
+        {
+            route.ResetRun();
+            route.HarvesterDefeated = harvester;
+            route.ProvidenceDefeated = providence;
+            for (int loop = 0; loop < 3; loop++)
+            {
+                route.Arrive("golemplains", 0, null);
+                route.Reset();
+                check(route.ShortcutTarget(Hatchery) == (providence ? null : Lucidity), "workshop checks Providence only");
+                check(route.ShortcutTarget(SolusWeb) == (harvester ? null : Threshold), "Logbook checks Harvester only");
+                check(route.ShortcutTarget(Meadow) == null, "no shortcut on ordinary stages");
+            }
+            route.ResetRun();
+            check(route.ShortcutTarget(Hatchery) == Lucidity && route.ShortcutTarget(SolusWeb) == Threshold,
+                "new run restores both shortcuts");
+            route.Arrive(Lucidity, 0, null);
+            check(!route.FinishProvidence() && route.Destination == null, "workshop keeps original final teleporter");
+        }
+
+        foreach (var invalid in new[] { null, "", SolusWeb, Threshold, Lucidity })
+            check(!route.DepartSolus(invalid), "no circular or missing Solus return");
+        foreach (int cleared in new[] { 3, 4, 5 })
+        foreach (string next in new[] { Meadow, Hatchery, "golemplains" })
+        {
+            check(route.DepartSolus(next), "save Solus exit");
+            check(!route.DepartSolus(Meadow), "cannot overwrite saved exit");
+            route.Arrive(Threshold, cleared, null);
+            check(route.FinishHarvester() && route.Destination == next, "return from Harvester to Solus destination");
+            route.Arrive(Lucidity, cleared, null);
+            check(route.FinishProvidence() && route.Destination == next, "same Solus return after Providence");
+            route.Arrive(next, cleared, null);
+            check(route.Current == Phase.Outside && route.Destination == null, "end Solus detour");
+        }
     }
 }

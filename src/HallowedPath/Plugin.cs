@@ -16,7 +16,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.8.1";
+    public const string PluginVersion = "0.9.0";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -61,6 +61,11 @@ public sealed partial class Plugin : BaseUnityPlugin
                 "Remove Hexes, replace Hex-only interactions and use Providence for the six Hex skin challenges. Restart to apply.").Value)
             InstallHexRemoval();
 
+        if (instance == this && Config.Bind("Progression", "BossShortcuts", true,
+                "Replace Reincarnation with optional portals in Helminth Hatchery and after Solus Heart. Restart to apply.").Value)
+            InstallShortcuts();
+
+        BossGroup.onBossGroupDefeatedServer += OnBossGroupDefeated;
         Run.onRunSetRuleBookGlobal += OnRulesApplied;
         Run.onRunStartGlobal += OnRunStart;
         Run.onRunDestroyGlobal += OnRunEnd;
@@ -87,6 +92,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        BossGroup.onBossGroupDefeatedServer -= OnBossGroupDefeated;
         Run.onRunSetRuleBookGlobal -= OnRulesApplied;
         Run.onRunStartGlobal -= OnRunStart;
         Run.onRunDestroyGlobal -= OnRunEnd;
@@ -99,15 +105,19 @@ public sealed partial class Plugin : BaseUnityPlugin
         ChampRushMissionController.onRitualCompletedWithReaperServer -= OnRitualComplete;
         BossDeath.onProvidenceDefeatedServer -= OnProvidenceDefeated;
         ResetTrial();
+        ReleaseDescentVisuals();
         ResetHexRemoval();
+        ResetShortcutStage();
+        shortcutRun = null;
         if (instance == this) instance = null;
         ResetRoute();
         patches?.UnpatchSelf();
     }
 
-    private void ResetRoute()
+    private void ResetRoute(bool newRun = false)
     {
-        route.Reset();
+        if (newRun) route.ResetRun();
+        else route.Reset();
         returnStage = null;
         mortalCard = null;
         if (portalHandle.IsValid()) Addressables.Release(portalHandle);
@@ -120,20 +130,23 @@ public sealed partial class Plugin : BaseUnityPlugin
     private void OnRunStart(Run run)
     {
         ResetTrial();
-        ResetRoute();
+        ResetShortcutStage();
+        ResetRoute(newRun: true);
         active = false;
         bool dlc = DLC4Content.DLC4 && run.IsExpansionEnabled(DLC4Content.DLC4);
         bool supported = instance == this && dlc && SupportedRun(run);
         trialEnabled = trialInstalled && supported;
         if (!NetworkServer.active) return;
         active = supported;
-        if (trace) Logger.LogInfo($"Run started. seed={run.seed} dlc4={dlc} bossExits={active} stageTwoTrial={trialEnabled} removeHexes={HexFree}");
+        if (trace) Logger.LogInfo($"Run started. seed={run.seed} dlc4={dlc} bossExits={active} stageTwoTrial={trialEnabled} removeHexes={HexFree} bossShortcuts={ShortcutsActive}");
     }
 
     private void OnRunEnd(Run run)
     {
         active = false;
         ResetHexRemoval();
+        ResetShortcutStage();
+        shortcutRun = null;
         ResetTrial();
         ResetRoute();
         if (trace && NetworkServer.active) Logger.LogInfo("Run ended.");
@@ -144,6 +157,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void OnStageBegin(Stage stage)
     {
+        ResetShortcutStage();
         TraceStage("entered", stage);
         var run = Run.instance;
         if (!active || !run || !stage || !stage.sceneDef) return;
@@ -160,7 +174,7 @@ public sealed partial class Plugin : BaseUnityPlugin
             returnStage = SceneCatalog.GetSceneDefFromSceneName(route.Destination);
             if (!returnStage || !run.CanPickStage(returnStage))
             {
-                Logger.LogWarning("Cannot resolve the saved Stage 5 destination. Keeping vanilla progression.");
+                Logger.LogWarning("Cannot resolve the saved return destination. Keeping vanilla progression.");
                 ResetRoute();
                 return;
             }
@@ -193,7 +207,12 @@ public sealed partial class Plugin : BaseUnityPlugin
         }
         if (active && target)
         {
-            if (route.DepartStageFour(run.stageClearCountInCurrentLoop, target.cachedName,
+            if (shortcutPortal && exit == shortcutPortal && target.cachedName == BossRoute.Threshold)
+            {
+                route.DepartSolus(shortcutReturn);
+                exit.doNotIncrementStageNumber = true;
+            }
+            else if (route.DepartStageFour(run.stageClearCountInCurrentLoop, target.cachedName,
                                       StageFive(run, run.nextStageScene)))
                 exit.doNotIncrementStageNumber = false;
             else if (route.Current == BossRoute.Phase.Choice && target.cachedName == BossRoute.Lucidity)
@@ -249,6 +268,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void OnRitualComplete()
     {
+        if (active && NetworkServer.active) route.HarvesterDefeated = true;
         if (trace) Logger.LogInfo("Anima Harvester ritual completed.");
         if (!active || !NetworkServer.active || !returnStage || route.Current != BossRoute.Phase.Harvester) return;
         var mission = ChampRushMissionController.instance;
@@ -279,7 +299,11 @@ public sealed partial class Plugin : BaseUnityPlugin
     private void OnProvidenceDefeated()
     {
         if (trace) Logger.LogInfo("Echo of Providence defeated.");
-        if (active && NetworkServer.active) route.FinishProvidence();
+        if (active && NetworkServer.active)
+        {
+            route.ProvidenceDefeated = true;
+            route.FinishProvidence();
+        }
     }
 
     // Change only this encounter state's spawn card. Vanilla still grants Echoing Essence,

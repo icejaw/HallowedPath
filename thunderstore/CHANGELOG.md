@@ -1,3 +1,10 @@
+# 0.9.0
+
+- Replaced Reincarnation with optional Ritual Portals in Providence's workshop after the Hatchery teleporter boss and beside the Logbook after Solus Heart. The original exits stay open.
+- Defeating Providence closes off future workshop shortcuts. Defeating the Anima Harvester closes off future Logbook shortcuts. Both checks last through loops and reset on a new run.
+- Removed Reincarnation from Page rewards, dedicated shops and book completion. Disable `BossShortcuts` to restore the Page and remove both portals.
+- Kept the enlarged Shrine of Descent model loaded across runs and reapplied it when the shrine is enabled.
+
 # 0.8.1
 
 - Added 10 Crowbars to `hp_threshold`. Each player now receives 12 Crowbars with the test build.

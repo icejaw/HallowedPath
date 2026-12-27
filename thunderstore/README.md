@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.8.1 · Soulbound Threshold test build**
+**0.9.0 · Optional boss shortcuts**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -25,6 +25,21 @@ Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
+
+## Boss shortcuts
+
+Reincarnation no longer drops or counts toward completing N'Tormat. Its
+dedicated cauldrons are hidden. Two optional Ritual Portals now open
+without a Page or sacrifice. The regular exits stay available.
+
+| Location | When to look | Destination and exit |
+|---|---|---|
+| Helminth Hatchery, in front of the workbench in Providence's workshop | Defeat the teleporter boss | Terminal Lucidity. Defeat Providence to use the original final teleporter. |
+| Solus Web, beside the Logbook | About seven seconds after the Solus Heart exit opens | Soulbound Threshold. The Mortal Portal returns to the ordinary Solus destination, including after the optional Providence fight. |
+
+Defeating Providence disables the workshop portal for the rest of that run.
+Defeating the Anima Harvester does the same for the Logbook portal.
+Each defeat counts independently across loops. A fresh run restores both.
 
 ## Shrine of Descent
 
@@ -94,7 +109,8 @@ Use an isolated BepInExPack profile with Hallowed Concepts enabled in
 standard-order Classic or Eclipse. For co-op testing, use matching builds
 on all peers. Read the host's `BepInEx/LogOutput.log` for route events.
 Change `BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to apply.
-`StageTwoTrial` controls both shrine changes, portals and stage pools.
+`StageTwoTrial` controls the shrine changes, trial portals and stage pools.
+Set `BossShortcuts` to false to restore Reincarnation and disable both shortcuts.
 Set `RemoveHexes` to false to restore vanilla Hexes and challenges. `BossExits`
 is the master progression switch. `TraceProgression` controls host logging.
 All settings default to enabled. Use matching settings on all peers.

@@ -21,6 +21,21 @@ public sealed partial class Plugin
 
     private static bool HexFree => instance is { hexFreeRun: { } run } && ReferenceEquals(run, Run.instance);
 
+    private bool grantGuardsInstalled;
+
+    private void InstallGrantGuards()
+    {
+        if (grantGuardsInstalled) return;
+        // Direct grants bypass the run's drop tables. The ItemDef overloads delegate to these methods.
+        foreach (var name in new[] { nameof(Inventory.GiveItemPermanent), nameof(Inventory.GiveItemRented),
+                     nameof(Inventory.GiveItemTemp), nameof(Inventory.GiveItemChanneled) })
+        {
+            var countType = name == nameof(Inventory.GiveItemTemp) ? typeof(float) : typeof(int);
+            Patch(typeof(Inventory), name, nameof(AllowItemGrant), parameters: new[] { typeof(ItemIndex), countType });
+        }
+        grantGuardsInstalled = true;
+    }
+
     private void InstallHexRemoval()
     {
         // Hooks stay inert if any target is unavailable. Never change shared item or tier definitions.
@@ -32,13 +47,7 @@ public sealed partial class Plugin
             Patch(typeof(DLC4ProgressionController), "HandleTeleporterBeginCharging", nameof(AllowHexEvent));
             Patch(typeof(BasicPickupDropTable), "GenerateWeightedSelection", nameof(FillReliquary), postfix: true);
 
-            // Direct grants bypass the run's drop tables. The ItemDef overloads delegate to these methods.
-            foreach (var name in new[] { nameof(Inventory.GiveItemPermanent), nameof(Inventory.GiveItemRented),
-                         nameof(Inventory.GiveItemTemp), nameof(Inventory.GiveItemChanneled) })
-            {
-                var countType = name == nameof(Inventory.GiveItemTemp) ? typeof(float) : typeof(int);
-                Patch(typeof(Inventory), name, nameof(AllowItemGrant), parameters: new[] { typeof(ItemIndex), countType });
-            }
+            InstallGrantGuards();
 
             foreach (var name in new[] { nameof(CursedBookBodyBehavior.CanUpgradePickup),
                          nameof(CursedBookBodyBehavior.GetUpgradePickupTier), nameof(CursedBookBodyBehavior.AttemptUpgrade) })
@@ -70,10 +79,19 @@ public sealed partial class Plugin
     // immediately after rule application, including when a peer receives a new rule book.
     private void OnRulesApplied(Run run, RuleBook rules)
     {
-        if (!hexHooksInstalled || instance != this) return;
-        hexFreeRun = null;
+        if (instance != this) return;
+        hexFreeRun = shortcutRun = null;
         if (!DLC4Content.DLC4 || !run.IsExpansionEnabled(DLC4Content.DLC4) || !SupportedRun(run)) return;
 
+        if (shortcutsInstalled)
+        {
+            shortcutRun = run;
+            foreach (var page in new[] { DLC4Content.Items.PageDie, DLC4Content.Items.PageDieConsumed,
+                         DLC4Content.Items.PageDieCooldown })
+                if (page) run.availableItems.Remove(page.itemIndex);
+        }
+
+        if (!hexHooksInstalled) return;
         int removed = 0;
         for (int i = 0; i < ItemCatalog.itemCount; i++)
         {
@@ -90,7 +108,8 @@ public sealed partial class Plugin
         return item && item.tier == ItemTier.Hex;
     }
 
-    private static bool AllowItemGrant(ItemIndex itemIndex) => !HexFree || !IsHex(itemIndex);
+    private static bool AllowItemGrant(ItemIndex itemIndex) =>
+        (!HexFree || !IsHex(itemIndex)) && (!ShortcutsActive || !IsReincarnation(ItemCatalog.GetItemDef(itemIndex)));
     private static bool AllowHexEvent() => !HexFree;
 
     // CompleteReaperFight calls this before opening the exits. Reuse the actual

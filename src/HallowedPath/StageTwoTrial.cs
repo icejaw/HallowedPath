@@ -47,7 +47,6 @@ public sealed partial class Plugin
     private void ResetTrial()
     {
         ReleaseRitualCard();
-        ReleaseDescentVisuals();
         trialEnabled = false;
         trial = new TrialRoute();
         trialTeleporter = null;

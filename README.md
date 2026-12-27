@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.8.1 · Soulbound Threshold test build**
+**0.9.0 · Optional boss shortcuts**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -27,6 +27,21 @@ Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
+
+## Boss shortcuts
+
+Reincarnation no longer drops or counts toward completing N'Tormat. Its
+dedicated cauldrons are hidden. Two optional Ritual Portals now open
+without a Page or sacrifice. The regular exits stay available.
+
+| Location | When to look | Destination and exit |
+|---|---|---|
+| Helminth Hatchery, in front of the workbench in Providence's workshop | Defeat the teleporter boss | Terminal Lucidity. Defeat Providence to use the original final teleporter. |
+| Solus Web, beside the Logbook | About seven seconds after the Solus Heart exit opens | Soulbound Threshold. The Mortal Portal returns to the ordinary Solus destination, including after the optional Providence fight. |
+
+Defeating Providence disables the workshop portal for the rest of that run.
+Defeating the Anima Harvester does the same for the Logbook portal.
+Each defeat counts independently across loops. A fresh run restores both.
 
 ## Shrine of Descent
 
@@ -78,7 +93,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.8.1.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.9.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -128,7 +143,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.8.1 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.9.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 
@@ -151,14 +166,19 @@ all peers during multiplayer testing.
    saved return scene. Expect four stage clears on entering Stage 5 in loop one.
 4. Check the ordinary Primordial Teleporter on Stage 5. Repeat with Seekers
    of the Storm disabled, in Eclipse, after looping, and with a second player.
-5. Check an earlier Threshold visit and a direct Reincarnation visit to
-   Terminal Lucidity for unchanged behavior. Restart the run to check cleanup.
+5. Try each boss shortcut in a fresh run. Check the original final
+   teleporter after the workshop route and the saved Solus destination
+   after the Logbook route. Loop and check each defeated boss's shortcut.
+6. Return to the title screen and use `hp_stage2` in another run. Check
+   the model, symbol and interaction highlight again.
 
 Each peer reads `BepInEx/config/com.icejaw.hallowedpath.cfg` on startup.
 Set `Progression.StageTwoTrial` to false to restore vanilla shrine models,
 Compulsion spawns, shrine placement and stage pools while keeping the Stage 4 boss exit changes. Set
 `Progression.RemoveHexes` to false to restore vanilla Hexes and challenges.
-`Progression.BossExits` is the master switch for all three. Restart after edits.
+Set `Progression.BossShortcuts` to false to restore Reincarnation and
+disable the workshop and Logbook portals.
+`Progression.BossExits` is the master progression switch. Restart after edits.
 `Diagnostics.TraceProgression` controls logging independently.
 
 ## Implementation
