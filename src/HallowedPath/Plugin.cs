@@ -16,7 +16,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.5.0";
+    public const string PluginVersion = "0.6.0";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -54,7 +54,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         }
 
         if (instance == this && Config.Bind("Progression", "StageTwoTrial", true,
-                "Move the Shrine of Descent to Stage 2 and offer a separate Ritual Portal. Restart to apply.").Value)
+                "Retire Compulsion and use its model for the Stage 2 Shrine of Descent with optional Ritual Portals. Restart to apply.").Value)
             InstallTrial();
 
         if (instance == this && Config.Bind("Progression", "RemoveHexes", true,

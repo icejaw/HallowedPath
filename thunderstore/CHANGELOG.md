@@ -1,3 +1,9 @@
+# 0.6.0
+
+- The Stage 2 Shrine of Descent now uses the Shrine of Compulsion model at 150% size. Its original symbol sits higher, and both the stone and arms use the standard interaction highlight.
+- Retired regular and rare Shrines of Compulsion throughout supported runs. Other Page sources are unchanged.
+- Both changes follow the StageTwoTrial setting. The mod uses the installed game's visuals at runtime.
+
 # 0.5.0
 
 - Removed Hexes from supported runs, including the Anima Harvester's second phase. The Hallowed Shrine and Hex cleanup wave are disabled. The Shrine of Descent remains available.

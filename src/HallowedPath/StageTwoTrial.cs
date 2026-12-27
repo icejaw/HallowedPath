@@ -33,8 +33,10 @@ public sealed partial class Plugin
             Patch(typeof(Run), nameof(Run.PickNextStageScene), nameof(FilterOrdinaryStages));
             Patch(typeof(BazaarController), "SetUpSeerStations", nameof(FilterSeers), transpiler: true);
             Patch(typeof(SceneExitController), nameof(SceneExitController.Begin), nameof(AllowExit));
+            Patch(typeof(DirectorCard), nameof(DirectorCard.IsAvailable), nameof(ExcludeCompulsion), postfix: true);
             trialInstalled = true;
             Logger.LogInfo("Stage 2 trial hooks installed.");
+            InstallDescentVisuals();
         }
         catch (Exception ex)
         {
@@ -45,6 +47,7 @@ public sealed partial class Plugin
     private void ResetTrial()
     {
         ReleaseRitualCard();
+        ReleaseDescentVisuals();
         trialEnabled = false;
         trial = new TrialRoute();
         trialTeleporter = null;

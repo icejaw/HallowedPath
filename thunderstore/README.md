@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.5.0 · Hex removal**
+**0.6.0 · Shrine of Descent**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -25,6 +25,16 @@ Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
+
+## Shrine of Descent
+
+Look for the bound stone and arms of the former Shrine of Compulsion at
+150% size, with the Descent symbol overhead. Aim at the shrine to see the
+normal interaction highlight. The interaction distance stays the same.
+
+With `StageTwoTrial` enabled, both regular and rare Shrines of Compulsion
+are retired throughout the run. Their challenges no longer offer Pages.
+The Stage 2 trial, free Page pickups and other existing Page sources remain.
 
 ## Hex removal
 
@@ -66,7 +76,7 @@ Use an isolated BepInExPack profile with Hallowed Concepts enabled in
 standard-order Classic or Eclipse. For co-op testing, use matching builds
 on all peers. Read the host's `BepInEx/LogOutput.log` for route events.
 Change `BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to apply.
-`StageTwoTrial` controls the shrine, portals and stage pools.
+`StageTwoTrial` controls both shrine changes, portals and stage pools.
 Set `RemoveHexes` to false to restore vanilla Hexes and challenges. `BossExits`
 is the master progression switch. `TraceProgression` controls host logging.
 All settings default to enabled. Use matching settings on all peers.

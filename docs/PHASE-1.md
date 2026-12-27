@@ -111,7 +111,21 @@ Pending in-game checks on a fresh run with `removeHexes=True` in the host log
 - [ ] Defeat Echo of Providence with an eligible survivor. Check only that survivor's skin unlocks. A normal win without Providence should leave the challenge locked. Repeat with a second player.
 - [ ] Restart with `RemoveHexes` disabled. Verify vanilla Hexes and skin conditions while retaining the route.
 
-### 5. Run the acceptance tests
+### 5. Retire the Shrine of Compulsion
+
+**0.6.0 status** — With the Stage 2 trial enabled, the director skips
+both Compulsion cards when calculating weights and rolling interactables.
+Each peer uses the installed Compulsion stone and arm meshes at 150%
+size on the original Shrine of Descent. The shrine retains its collider,
+symbol and activation sequence. A missing visual asset leaves the
+original model in place. Other sources of Pages are unchanged.
+
+- [ ] Visit Stage 2 normally. Check the log for `Shrine of Descent using Compulsion model at 150%`. Check ground contact, symbol clearance, highlight and ping on a host and client.
+- [ ] Use the shrine once. Verify the symbol disappears, the usual rewards appear and the trial offers both exits. Check that no Compulsion quest starts.
+- [ ] Check normal and Hallowed stages for stray Compulsion spawns. Verify free Pages remain obtainable.
+- [ ] Restart with `StageTwoTrial` disabled and verify the vanilla model and Compulsion spawns return.
+
+### 6. Run the acceptance tests
 
 | Test | Expected result |
 |---|---|

@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.5.0 · Hex removal**
+**0.6.0 · Shrine of Descent**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -27,6 +27,16 @@ Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
+
+## Shrine of Descent
+
+Look for the bound stone and arms of the former Shrine of Compulsion at
+150% size, with the Descent symbol overhead. Aim at the shrine to see the
+normal interaction highlight. The interaction distance stays the same.
+
+With `StageTwoTrial` enabled, both regular and rare Shrines of Compulsion
+are retired throughout the run. Their challenges no longer offer Pages.
+The Stage 2 trial, free Page pickups and other existing Page sources remain.
 
 ## Hex removal
 
@@ -63,7 +73,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.5.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.6.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -100,7 +110,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.5.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.6.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 
@@ -125,8 +135,8 @@ all peers during multiplayer testing.
    Terminal Lucidity for unchanged behavior. Restart the run to check cleanup.
 
 Each peer reads `BepInEx/config/com.icejaw.hallowedpath.cfg` on startup.
-Set `Progression.StageTwoTrial` to false to restore vanilla shrine placement
-and stage pools while keeping the Stage 4 boss exit changes. Set
+Set `Progression.StageTwoTrial` to false to restore vanilla shrine models,
+Compulsion spawns, shrine placement and stage pools while keeping the Stage 4 boss exit changes. Set
 `Progression.RemoveHexes` to false to restore vanilla Hexes and challenges.
 `Progression.BossExits` is the master switch for all three. Restart after edits.
 `Diagnostics.TraceProgression` controls logging independently.

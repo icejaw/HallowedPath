@@ -135,6 +135,35 @@ Check(InOrder(Target(bossDeath, "OnEnter"), bossDeath + "::onProvidenceDefeatedS
 Check(Target("RoR2.Language", "GetLocalizedStringByToken", "System.String")?.Parameters[0].Name == "token",
       "Harmony language argument");
 
+// The availability postfix runs after lazy card resolution and before either weight pass.
+const string selection = "RoR2.DirectorCardCategorySelection";
+Check(InOrder(Target("RoR2.DirectorCard", "IsAvailable"), "RoR2.DirectorCard::spawnCardReference",
+              "RoR2.DirectorCard::spawnCard") &&
+      InOrder(Target(selection, "SumAllWeightsInCategory", selection + "/Category"), "RoR2.DirectorCard::IsAvailable") &&
+      InOrder(Target(selection, "GenerateDirectorCardWeightedSelection"), selection + "::SumAllWeightsInCategory",
+              "RoR2.DirectorCard::IsAvailable"), "Both director passes respect Compulsion exclusions");
+const string descent = "RoR2.ShrineCatastropheBehavior";
+Check(InOrder(Target(descent, "Awake"), descent + "::purchaseInteraction") &&
+      InOrder(Target(descent, "ActivateMajorCatastrophe", "RoR2.Interactor"),
+              descent + "::symbolTransform", "UnityEngine.GameObject::SetActive"), "Descent owns activation and symbol");
+Check(InOrder(entry.Methods.Single(m => m.Name == "ApplyDescentVisuals"),
+              "RoR2.Highlight::SetTargetRendererList", descent + "::symbolTransform",
+              "UnityEngine.Transform::set_position", "UnityEngine.Renderer::set_enabled"),
+      "Retarget highlights and move the original symbol before hiding the old mesh");
+Check(!callbacks.Any(m => m.Name == "BeginCompulsionQuest"), "No Compulsion quest activation");
+
+// Managed-only installations can still run the IL checks.
+var catalog = Path.Combine(args[0], "..", "StreamingAssets", "aa", "catalog.json");
+if (File.Exists(catalog))
+{
+    using var data = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(catalog));
+    var keys = data.RootElement.GetProperty("m_KeyDataString").GetBytesFromBase64();
+    var key = (string)entry.Fields.Single(f => f.Name == "CompulsionKey").Constant;
+    var bytes = System.Text.Encoding.UTF8.GetBytes(key);
+    Check(keys.AsSpan().IndexOf(BitConverter.GetBytes(bytes.Length).Concat(bytes).ToArray()) >= 0,
+          "Compulsion prefab address in the installed game catalog");
+}
+
 const string provider = "RoR2.DLC4CatastropheProvider";
 const string teleporterStates = "EntityStates.TeleporterCatastrophe.DLC4.Teleporter.";
 Check(InOrder(Target("RoR2.DLC4ProgressionController", "TrySpawnShrineCatastrophe", "RoR2.SceneDirector"),
