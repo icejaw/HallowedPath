@@ -142,7 +142,8 @@ original model in place. Other sources of Pages are unchanged.
 
 - [ ] Check that the Reincarnation cauldrons are absent and that N'Tormat can be completed without that Page. Disable `BossShortcuts` and verify the original Page and shops return.
 - [ ] From an ordinary Hatchery arrival, defeat the teleporter boss. Check the workbench portal, original final teleporter after Providence and normal Hatchery exit on separate runs.
-- [ ] Defeat Solus Heart and wait about seven seconds after the ordinary portal opens. Check that the Logbook is accessible. Compare the normal exit to the Mortal Portal after either boss.
+- [x] **0.9.1 solo playtest** — After `hp_solus hatchery` and a Solus Heart kill, the Ritual Portal appeared by the Logbook and took the player to Soulbound Threshold. The host log showed four clears on both sides and Helminth Hatchery as the saved return.
+- [ ] **0.9.2** — Check that the Logbook portal appears 14 seconds after the ordinary portal opens without a chat announcement. Check Logbook access and compare the normal exit to the Mortal Portal after either boss.
 - [ ] Defeat only the Harvester, then loop. Check the Logbook portal stays closed and the workshop portal is available. Reverse the kills and check the opposite. Defeat both to block both. Start a new run to restore both.
 
 ### 7. Run the acceptance tests

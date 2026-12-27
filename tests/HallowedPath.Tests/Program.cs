@@ -195,8 +195,12 @@ Check(!InOrder(entry.Methods.Single(m => m.Name == "ResetTrial"), "HallowedPath.
 Check(InOrder(Target("RoR2.BossGroup", "OnDefeatedServer"), "RoR2.BossGroup::DropRewards",
               "RoR2.BossGroup::onBossGroupDefeatedServer"), "Boss defeat follows rewards");
 Check(InOrder(Target("RoR2.SolusWebMissionController", "SpawnExitPortal"),
-              "RoR2.SolusWebMissionController::EscapePortalPos", "RoR2.SolusWebMissionController::SpawnPortal",
-              "RoR2.SolusWebMissionController::VoidPortalSpawnDelay"), "Solus victory opens ordinary exit before delayed portal");
+              "RoR2.SolusWebMissionController::EscapePortalPos", "RoR2.SolusWebMissionController::SpawnPortal"),
+      "Solus victory spawns the ordinary exit");
+var solusExit = entry.Methods.Single(m => m.Name == "OnSolusExit");
+Check(solusExit.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && i.Operand is 14f &&
+      i.Next?.Operand is MethodReference { Name: "QueueShortcut" }),
+      "Logbook portal uses its own 14-second delay");
 Check(InOrder(Target("RoR2.ShopTerminalBehavior", "Start"), "RoR2.ShopTerminalBehavior::GenerateNewPickupServer"),
       "Dedicated page shop can be disabled before generation");
 var completionCheck = Target("RoR2.Util", "HasCollectedBook", "RoR2.TeamIndex", "System.Boolean");

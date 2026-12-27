@@ -14,6 +14,7 @@ namespace HallowedPath;
 
 public sealed partial class Plugin
 {
+    private const float SolusShortcutDelay = 14f;
     private bool shortcutsInstalled;
     private Run? shortcutRun;
     private AsyncOperationHandle<InteractableSpawnCard> shortcutHandle;
@@ -100,10 +101,10 @@ public sealed partial class Plugin
     }
 
     // This is the victory timeline's own portal signal. Keep both existing exits.
-    private static void OnSolusExit(SolusWebMissionController __instance)
+    private static void OnSolusExit()
     {
         if (ShortcutsActive && NetworkServer.active && instance is { active: true } plugin)
-            plugin.QueueShortcut(BossRoute.SolusWeb, __instance.VoidPortalSpawnDelay);
+            plugin.QueueShortcut(BossRoute.SolusWeb, SolusShortcutDelay);
     }
 
     private bool CanSpawnShortcut(Stage stage, string source, string target)
@@ -205,11 +206,12 @@ public sealed partial class Plugin
         exit.destinationScene = destination;
         exit.doNotIncrementStageNumber = !workshop;
         if (trace) Logger.LogInfo($"Boss shortcut ready. source={source} target={target} position={position} return={shortcutReturn}");
-        Chat.SendBroadcastChat(new Chat.SimpleChatMessage
+        if (workshop)
         {
-            baseToken = workshop
-                ? "A Ritual Portal to Terminal Lucidity has opened in Providence's workshop."
-                : "A Ritual Portal to Soulbound Threshold has opened beside the Logbook."
-        });
+            Chat.SendBroadcastChat(new Chat.SimpleChatMessage
+            {
+                baseToken = "A Ritual Portal to Terminal Lucidity has opened in Providence's workshop."
+            });
+        }
     }
 }

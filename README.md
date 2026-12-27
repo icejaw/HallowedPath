@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.9.1 · Boss portal test commands**
+**0.9.2 · Logbook portal timing**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -37,7 +37,7 @@ without a Page or sacrifice. The regular exits stay available.
 | Location | When to look | Destination and exit |
 |---|---|---|
 | Helminth Hatchery, in front of the workbench in Providence's workshop | Defeat the teleporter boss | Terminal Lucidity. Defeat Providence to use the original final teleporter. |
-| Solus Web, beside the Logbook | About seven seconds after the Solus Heart exit opens | Soulbound Threshold. The Mortal Portal returns to the ordinary Solus destination, including after the optional Providence fight. |
+| Solus Web, beside the Logbook | 14 seconds after the Solus Heart exit opens, without a chat announcement | Soulbound Threshold. The Mortal Portal returns to the ordinary Solus destination, including after the optional Providence fight. |
 
 Defeating Providence disables the workshop portal for the rest of that run.
 Defeating the Anima Harvester does the same for the Logbook portal.
@@ -93,7 +93,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.9.1.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.9.2.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -131,7 +131,7 @@ give everyone the same level 16 build as `hp_threshold` and set the clock to
 | Command | Where to test |
 |---|---|
 | `hp_hatchery` | Defeat the Helminth Hatchery teleporter boss and check the workbench in Providence's workshop. Requires Seekers of the Storm. |
-| `hp_solus` or `hp_solus meadow` | Fight Solus Heart in Neural Sanctum. Look beside the Logbook about seven seconds after the normal exit opens. The return destination is Sky Meadow. Requires Alloyed Collective. |
+| `hp_solus` or `hp_solus meadow` | Fight Solus Heart in Neural Sanctum. Look beside the Logbook 14 seconds after the normal exit opens. The return destination is Sky Meadow. Requires Alloyed Collective. |
 | `hp_solus hatchery` | Same Solus Heart fight, with Helminth Hatchery as the return destination. Requires both expansions. |
 
 To check both portals in one run, use `hp_solus hatchery`. Take the Logbook
@@ -160,7 +160,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.9.1 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.9.2 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

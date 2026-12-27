@@ -1,3 +1,7 @@
+# 0.9.2
+
+- The Ritual Portal beside the Logbook now opens 14 seconds after the ordinary Solus Heart exit and no longer announces itself in chat.
+
 # 0.9.1
 
 - Added `hp_hatchery` and `hp_solus [meadow|hatchery]` for testing both optional portals from a fresh Stage 1. Each uses the same build as `hp_threshold`.
