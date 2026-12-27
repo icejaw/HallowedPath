@@ -7,6 +7,8 @@ using HarmonyLib;
 using RoR2;
 using RoR2.Achievements;
 using RoR2.Items;
+using UnityEngine;
+using UnityEngine.Networking;
 
 namespace HallowedPath;
 
@@ -14,6 +16,7 @@ public sealed partial class Plugin
 {
     private bool hexHooksInstalled;
     private Run? hexFreeRun;
+    private ChampRushMissionController? rewardedHarvester;
     private readonly HashSet<BasePerSurvivorClearGameHexesAchievement> hexChallenges = new();
 
     private static bool HexFree => instance is { hexFreeRun: { } run } && ReferenceEquals(run, Run.instance);
@@ -24,7 +27,7 @@ public sealed partial class Plugin
         try
         {
             Patch(typeof(ChampRushMissionController), nameof(ChampRushMissionController.TryGiveHexes), nameof(AllowHexEvent));
-            Patch(typeof(ChampRushMissionController), "SpawnCauldrons", nameof(AllowHexEvent));
+            Patch(typeof(ChampRushMissionController), "SpawnCauldrons", nameof(ReplaceHarvesterShrine));
             Patch(typeof(DLC4ProgressionController), "HandleTeleporterCompleted", nameof(AllowHexEvent));
             Patch(typeof(DLC4ProgressionController), "HandleTeleporterBeginCharging", nameof(AllowHexEvent));
             Patch(typeof(BasicPickupDropTable), "GenerateWeightedSelection", nameof(FillReliquary), postfix: true);
@@ -59,6 +62,7 @@ public sealed partial class Plugin
     private void ResetHexRemoval()
     {
         hexFreeRun = null;
+        rewardedHarvester = null;
         hexChallenges.Clear();
     }
 
@@ -88,6 +92,52 @@ public sealed partial class Plugin
 
     private static bool AllowItemGrant(ItemIndex itemIndex) => !HexFree || !IsHex(itemIndex);
     private static bool AllowHexEvent() => !HexFree;
+
+    // CompleteReaperFight calls this before opening the exits. Reuse the actual
+    // shrine marker, independent of the boss's death position or the door state.
+    private static bool ReplaceHarvesterShrine(ChampRushMissionController __instance, Transform ___cauldronSpawnPoint)
+    {
+        if (!HexFree) return true;
+        var plugin = instance!;
+        if (!NetworkServer.active || !__instance.reaperSpawned ||
+            ReferenceEquals(plugin.rewardedHarvester, __instance)) return false;
+
+        try
+        {
+            var run = Run.instance;
+            int count = run.participatingPlayerCount;
+            var pool = run.availableCursedTierDropList; // Hallowed items, separate from the Hex tier.
+            var marker = ___cauldronSpawnPoint && ___cauldronSpawnPoint.childCount > 0
+                ? ___cauldronSpawnPoint.GetChild(0) : null;
+            if (count <= 0 || pool.Count == 0 || !marker)
+            {
+                plugin.Logger.LogWarning($"Harvester reward unavailable. players={count} pool={pool.Count} marker={marker}");
+                return false;
+            }
+
+            var origin = marker!.position + Vector3.up * 1.5f;
+            var rng = new Xoroshiro128Plus(run.bossRewardRng.nextUlong);
+            // Claim this encounter before spawning any networked pickups. A later
+            // visit has its own mission controller and can award another set.
+            plugin.rewardedHarvester = __instance;
+            for (int i = 0; i < count; i++)
+            {
+                var pickup = rng.NextElementUniform(pool);
+                var velocity = Vector3.up * 6f;
+                if (count > 1)
+                    velocity += Quaternion.AngleAxis(i * 360f / count, Vector3.up) * Vector3.forward * 2.5f;
+                PickupDropletController.CreatePickupDroplet(new UniquePickup(pickup), origin, velocity,
+                    isDuplicated: false, isRecycled: false);
+                if (plugin.trace) plugin.Logger.LogInfo($"Harvester reward {i + 1}/{count} pickup={pickup} origin={origin}");
+            }
+        }
+        catch (Exception ex)
+        {
+            // A pickup failure must not abort the rest of CompleteReaperFight.
+            plugin.Logger.LogError($"Harvester reward failed. Continuing to the exits. {ex}");
+        }
+        return false;
+    }
 
     // This free chest normally rolls only Hexes. Preserve the original opening, drop
     // count and RNG. Supply a usable pool only if no other mod already supplied one.

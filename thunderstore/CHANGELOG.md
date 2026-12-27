@@ -1,3 +1,8 @@
+# 0.8.0
+
+- Fixed the missing reward after the Anima Harvester fight. With Hex removal enabled, one random Hallowed item drops per participating player at the former upgraded Hallowed Shrine location.
+- Each pickup rolls independently and can be collected by anyone before taking either exit.
+
 # 0.7.0
 
 - Added the host command `hp_stage2` to test the Shrine of Descent on the Stage 2 map already selected by the game.

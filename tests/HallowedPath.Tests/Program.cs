@@ -103,9 +103,26 @@ Check(InOrder(harvesterDeath, "EntityStates.ChampRushReaper.DeathState::AttemptD
       !harvesterDeath!.Body.Instructions.Any(i => i.Operand is MethodReference
           { Name: "DropCursedItems" or "CreatePickupDroplet" }),
       "Harvester death has no direct Hallowed drop");
+var reward = entry.Methods.Single(m => m.Name == "ReplaceHarvesterShrine");
+var markerField = game.GetType(rush).Fields.SingleOrDefault(f => f.Name == "cauldronSpawnPoint");
+Check(markerField?.FieldType.FullName == "UnityEngine.Transform" &&
+      reward.Parameters.Any(p => p.Name == "___" + markerField.Name && p.ParameterType.FullName == markerField.FieldType.FullName) &&
+      InOrder(Target(rush, "SpawnCauldrons"), rush + "::cauldronSpawnPoint", "UnityEngine.Transform::GetChild",
+          "RoR2.DirectorPlacementRule::spawnOnTarget", rush + "::cauldronSpawnCard"),
+      "Harvester prefix receives the upgraded shrine's placement markers");
+Check(InOrder(reward, "HallowedPath.Plugin::get_HexFree", "UnityEngine.Networking.NetworkServer::get_active",
+              rush + "::get_reaperSpawned", "HallowedPath.Plugin::rewardedHarvester",
+              "RoR2.Run::get_participatingPlayerCount", "RoR2.Run::availableCursedTierDropList",
+              "UnityEngine.Transform::GetChild", "UnityEngine.Transform::get_position", "RoR2.Run::bossRewardRng",
+              "HallowedPath.Plugin::rewardedHarvester", "Xoroshiro128Plus::NextElementUniform",
+              "RoR2.PickupDropletController::CreatePickupDroplet"),
+      "Host claims the encounter before rolling Hallowed drops at the shrine marker");
+Check(InOrder(Target("RoR2.PickupDropletController", "CreatePickupDroplet",
+              "RoR2.GenericPickupController/CreatePickupInfo", "UnityEngine.Vector3", "UnityEngine.Vector3"),
+              "UnityEngine.Rigidbody::set_velocity", "UnityEngine.Networking.NetworkServer::Spawn"),
+      "The game handles pickup physics and network spawning");
 const string progression = "RoR2.DLC4ProgressionController";
-Check(InOrder(Target(rush, "SpawnCauldrons"), rush + "::cauldronSpawnCard") &&
-      InOrder(Target(progression, "HandleTeleporterCompleted", "RoR2.TeleporterInteraction"),
+Check(InOrder(Target(progression, "HandleTeleporterCompleted", "RoR2.TeleporterInteraction"),
         progression + "::hallowCauldronSpawner") &&
       InOrder(Target(progression, "HandleTeleporterBeginCharging", "RoR2.TeleporterInteraction"),
         progression + "::ShouldSpawnPickupWave", "RoR2.PickupCleaner::CleanupPickupsServer"), "Hex shrine and cleanup hooks");

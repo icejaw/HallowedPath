@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.7.0 · Stage 2 test command**
+**0.8.0 · Anima Harvester rewards**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -45,9 +45,10 @@ the run, even if you skip the shrine. The Hallowed Shrines that spend
 Hexes no longer appear after teleporters or the Harvester. The Shrine of
 Descent and free Pages remain.
 
-**Known issue in 0.7.0** — Defeating the Anima Harvester opens both exits
-but awards no Hallowed item. The arena's usual reward is a Hallowed Shrine,
-and this version disables it without a replacement.
+After the final Anima Harvester phase, collect **one random Hallowed
+item per participating player** where the upgraded Hallowed Shrine used
+to appear. These are shared ground pickups. Each item rolls independently,
+so duplicates are possible. You can collect them before taking either exit.
 
 - Dark Alchemy treats a Hallowed item like a yellow item and produces
   two copies of a random green.
@@ -77,7 +78,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.7.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.8.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -126,7 +127,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.7.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.8.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 
@@ -138,7 +139,9 @@ all peers during multiplayer testing.
    that the path ends and stage count advances once. Also ignore the shrine
    entirely in a control run.
 2. Look for `Boss route=Harvester` and record the saved return scene.
-   Defeat both Harvester phases without using Reincarnation. Check that
+   Defeat both Harvester phases without using Reincarnation. With Hex removal
+   enabled, count the Hallowed pickups at the old shrine location and check
+   for one `Harvester reward` log line per participant. Check that
    the door opens once, the portal becomes interactive, the Mortal Portal
    is present and the Fallen Acolyte can still be revived.
 3. Test the Mortal Portal directly. In a second run, take the doorway,

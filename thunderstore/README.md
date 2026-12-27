@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.7.0 · Stage 2 test command**
+**0.8.0 · Anima Harvester rewards**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -43,9 +43,10 @@ the run, even if you skip the shrine. The Hallowed Shrines that spend
 Hexes no longer appear after teleporters or the Harvester. The Shrine of
 Descent and free Pages remain.
 
-**Known issue in 0.7.0** — Defeating the Anima Harvester opens both exits
-but awards no Hallowed item. The arena's usual reward is a Hallowed Shrine,
-and this version disables it without a replacement.
+After the final Anima Harvester phase, collect **one random Hallowed
+item per participating player** where the upgraded Hallowed Shrine used
+to appear. These are shared ground pickups. Each item rolls independently,
+so duplicates are possible. You can collect them before taking either exit.
 
 - Dark Alchemy treats a Hallowed item like a yellow item and produces
   two copies of a random green.
