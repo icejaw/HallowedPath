@@ -2,13 +2,19 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.1.0 · Diagnostic build.** The plugin logs a baseline for the existing game.
-It does not change gameplay. The first planned change is to preserve the exit
-to Stage 5 while opening Providence's door after the Anima Harvester dies.
+**0.2.0 · Boss exits test build.** Reach Soulbound Threshold through the
+existing Stage 4 Shrine of Descent. Defeating the Anima Harvester triggers
+the native door sequence. Leave immediately or defeat Echo of Providence
+and use the Mortal Portal there. Both routes lead to the Stage 5 scene
+the run selected on Stage 4. Moon and loop choices stay on Stage 5.
 
-See [the Phase 1 plan](docs/PHASE-1.md) for the intended route, inspection
-notes and playtest checklist. The Stage 2 design keeps the normal teleporter
-usable after the trial. Only entering the Ritual Portal opts into the path.
+The new Stage 2 entrance and Hallowed Stage 3/4 rotation are still planned.
+The existing shrine placement and Page requirements for entering the
+Threshold remain in effect. Earlier visits, unrelated visits to Terminal
+Lucidity, nonstandard stage order and unsupported game modes retain their
+usual behavior. The plugin supports Classic and Eclipse with DLC4 enabled.
+
+See [the Phase 1 plan](docs/PHASE-1.md) for the full planned route.
 
 ## Build locally
 
@@ -27,7 +33,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.1.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.2.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -39,23 +45,50 @@ Phase 1 targets against the local game. A mismatch after a game update calls
 for inspecting the changed API or IL. These checks cannot verify in-game
 behavior.
 
-## Baseline playtest
+## Boss exits playtest
 
-1. Import the ZIP into an isolated r2modman profile with BepInExPack.
-2. Start a solo run. Check the profile's `BepInEx/LogOutput.log` for
-   `HallowedPath 0.1.0 loaded` and the run seed, DLC4 flag, stage and loop.
-3. Take an ordinary exit. Compare the exit candidate to the next stage
-   entered. Other portals can change the destination.
-4. With the expansion enabled, record the Soul-binding Trial, Harvester and
-   Providence in a separate run. Confirm each encounter logs once on the host.
-5. Restart a run and check for duplicate messages. Switch off
-   `Diagnostics.TraceProgression` in `BepInEx/config/com.icejaw.hallowedpath.cfg`
-   and restart to confirm only the startup message remains.
+Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
+start a solo or hosted run and look for `HallowedPath 0.2.0 loaded` with
+`Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
+all peers during multiplayer testing.
+
+1. Start a normal-order run with Hallowed Concepts. Collect enough Pages
+   before Stage 4 for the vanilla shrine to spawn. Save the trial for Stage 4.
+   Use the shrine, finish the overcharge and take the Ritual Portal.
+2. Look for `Boss route=Harvester` and record the saved return scene.
+   Defeat both Harvester phases without using Reincarnation. Check that
+   the door opens once, the portal becomes interactive, the Mortal Portal
+   is present and the Fallen Acolyte can still be revived.
+3. Test the Mortal Portal directly. In a second run, take the doorway,
+   defeat Providence and claim Echoing Essence. Check for a Mortal Portal
+   in place of the final teleporter. Check the log against each run's own
+   saved return scene. Expect four stage clears on entering Stage 5 in loop one.
+4. Check the ordinary Primordial Teleporter on Stage 5. Repeat with Seekers
+   of the Storm disabled, in Eclipse, after looping, and with a second player.
+5. Check an earlier Threshold visit and a direct Reincarnation visit to
+   Terminal Lucidity for unchanged behavior. Restart the run to check cleanup.
+
+The host reads `BepInEx/config/com.icejaw.hallowedpath.cfg` on startup.
+Set `Progression.BossExits` to false for a vanilla control run.
+`Diagnostics.TraceProgression` controls logging independently.
+
+## Implementation
+
+- `BossRoute` keeps the original eligible Sky Meadow or Helminth Hatchery
+  destination per run. Other scene pools are left to the game's routing.
+- A server event after the Harvester's ritual starts the orb and door.
+  Normal ritual completion and the Fallen Acolyte remain under game control.
+- A HarmonyX prefix changes the exit spawn card on the final Providence
+  state instance only. The original reward, victory and cleanup code runs.
+  An Addressables handle retains the Mortal Portal card across the scene change.
+- The host configures spawned Mortal Portals before exit preloading. Gameplay
+  changes stay off if the Providence hook fails. A missing return portal
+  asset preserves the original Providence exit.
 
 ## Project layout
 
-- `src/HallowedPath` contains the plugin and host diagnostics.
-- `tests/HallowedPath.Tests` inspects compiled assemblies using Mono.Cecil.
+- `src/HallowedPath` contains the plugin, route logic and host diagnostics.
+- `tests/HallowedPath.Tests` tests route transitions and inspects the compiled assemblies.
 - `thunderstore` holds local package metadata and the original icon. Regenerate
   the PNG with `rsvg-convert thunderstore/icon.svg -o thunderstore/icon.png`.
 - `docs/PHASE-1.md` tracks the planned implementation and in-game tests.

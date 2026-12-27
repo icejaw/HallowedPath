@@ -9,7 +9,9 @@ if (args.Length != 2)
 }
 
 using var game = ModuleDefinition.ReadModule(Path.Combine(args[0], "RoR2.dll"));
-using var plugin = ModuleDefinition.ReadModule(args[1]);
+using var resolver = new DefaultAssemblyResolver();
+resolver.AddSearchDirectory(Path.GetFullPath(args[0]));
+using var plugin = ModuleDefinition.ReadModule(args[1], new ReaderParameters { AssemblyResolver = resolver });
 var checks = 0;
 var failures = 0;
 void Check(bool ok, string name)
@@ -62,10 +64,62 @@ foreach (var field in new[] { "RoR2.SceneExitController::destinationScene", "RoR
         $"{f.DeclaringType.FullName}::{f.Name}" == field) == true, $"Overcharge writes {field}");
 }
 Target("RoR2.Run", "AdvanceStage", "RoR2.SceneDef");
-Target("RoR2.ChampRushMissionController", "CompleteReaperFight");
-Target("RoR2.ChampRushOrbController", "OpenPortal", "System.Boolean");
-Target("EntityStates.ChampRush.ChampRushDoorState", "EnableDoor");
-Target("EntityStates.Missions.ProvidenceBossEncounter.EncounterFinished", "OnEnter");
+// These ordering assumptions determine whether it is safe to reuse the original reward flow.
+static bool InOrder(MethodDefinition? method, params string[] references)
+{
+    if (method?.HasBody != true) return false;
+    int index = 0;
+    foreach (var i in method.Body.Instructions)
+    {
+        if (i.Operand is not MemberReference m ||
+            $"{m.DeclaringType.FullName}::{m.Name}" != references[index]) continue;
+        if (++index == references.Length) return true;
+    }
+    return false;
+}
+
+var complete = Target("RoR2.ChampRushMissionController", "CompleteReaperFight");
+Check(InOrder(complete, "RoR2.PortalSpawner::AttemptSpawnPortalServer",
+              "RoR2.ChampRushMissionController::onRitualCompletedWithReaperServer"),
+      "Mortal Portal attempt precedes the Harvester completion callback");
+var open = Target("RoR2.ChampRushOrbController", "OpenPortal", "System.Boolean");
+Check(InOrder(open, "EntityStates.ChampRush.SpawnOrb.FinishOpenDoor::.ctor",
+             "RoR2.EntityStateMachine::SetNextState"), "Orb dispatches the open-door state");
+var door = Target("EntityStates.ChampRush.ChampRushDoorState", "EnableDoor");
+Check(InOrder(door, "UnityEngine.GameObject::SetActive", "RoR2.GenericInteraction::set_Networkinteractability"),
+      "Native sequence removes collision and enables the portal");
+var death = Target("EntityStates.Missions.ProvidenceBossEncounter.BossDeath", "FixedUpdate");
+Check(InOrder(death, "EntityStates.Missions.ProvidenceBossEncounter.EncounterFinished::.ctor"),
+      "Providence death transitions to the exit state");
+var victory = Target("EntityStates.Missions.ProvidenceBossEncounter.EncounterFinished", "OnEnter");
+Check(InOrder(victory, "EntityStates.Missions.ProvidenceBossEncounter.EncounterFinished::PopulateOptions",
+              "EntityStates.Missions.ProvidenceBossEncounter.EncounterFinished::teleporterCard",
+              "RoR2.SpawnCard::DoSpawn", "RoR2.Run::SetEventFlag"),
+      "Victory creates reward options, spawns the configured card, then sets the completion flag");
+Check(InOrder(Target("RoR2.SceneExitController", "Begin"),
+              "RoR2.SceneExitController::TryDetermineDestinationScene", "RoR2.SceneExitController::destinationScene",
+              "RoR2.SceneExitController::BeginStagePreload", "RoR2.SceneExitController::SetState"),
+      "SceneExitController resolves the destination before preload and the exit callback");
+Check(InOrder(Target("RoR2.SceneExitController", "ModifyAdvanceStage", "RoR2.Run/ModifyAdvanceStageArgs&"),
+              "RoR2.SceneExitController::doNotIncrementStageNumber"), "Exit controls stage count");
+var spawn = Target("RoR2.SpawnCard", "DoSpawn", "UnityEngine.Vector3", "UnityEngine.Quaternion", "RoR2.DirectorSpawnRequest");
+Check(InOrder(spawn, "RoR2.SpawnCard::Spawn", "RoR2.SpawnCard::onSpawnedServerGlobal"),
+      "Spawn hook receives the created portal");
+Check(!callbacks.Any(m => m.Name is "CompleteReaperFight" or "AdvanceStage" or "set_NetworkstageClearCount"),
+      "Plugin never repeats fight completion, forces travel or sets the stage counter");
+foreach (var member in plugin.GetMemberReferences().Where(m => m.DeclaringType.Scope.Name == "RoR2"))
+{
+    Check(member switch
+    {
+        MethodReference method => method.Resolve() is { IsPublic: true },
+        FieldReference field => field.Resolve() is { IsPublic: true },
+        _ => false
+    }, "Public game member " + member.FullName);
+}
 
 Console.WriteLine($"{checks - failures}/{checks} assembly checks passed. Game module {game.Mvid}");
+var previous = (checks, failures);
+BossRouteTests.Run(Check);
+int routeChecks = checks - previous.checks;
+Console.WriteLine($"{routeChecks - (failures - previous.failures)}/{routeChecks} route checks passed.");
 return failures == 0 ? 0 : 1;

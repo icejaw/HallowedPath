@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../../src/HallowedPath/BossRoute.cs" Link="BossRoute.cs" />
     <PackageReference Include="Mono.Cecil" Version="0.11.4" />
     <ProjectReference Include="../../src/HallowedPath/HallowedPath.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

@@ -33,6 +33,12 @@ The team can activate the shrine once per run. Only taking the Ritual Portal com
 
 ### 2. Prove the two exits first
 
+**0.2.0 status** — Implemented the two boss exits using the existing Stage 4
+Ritual Portal for entry. The server saves the original Stage 5 selection,
+starts the door sequence after the Harvester and replaces the final teleporter
+in Terminal Lucidity with a Mortal Portal. Route and assembly checks pass.
+The following in-game checks are still pending. See the [playtest steps](../README.md#boss-exits-playtest).
+
 - [ ] Use a test route from a cleared Stage 4 into Soulbound Threshold. Resolve the ordinary Stage 5 destination once from the run's eligible pool and save it before entering the hidden realms.
 - [ ] After the final Harvester phase, preserve normal victory bookkeeping, the Fallen Acolyte interaction and the Mortal Portal. Trigger the existing door sequence once. No Page, sacrifice, revival or complete book should be required.
 - [ ] Verify the collision disappears and the portal is usable on the host and client. Confirm reviving the Fallen Acolyte still works independently.
