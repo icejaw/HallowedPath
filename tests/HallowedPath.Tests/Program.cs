@@ -179,8 +179,7 @@ Check(interactables.Body.Instructions.Any(i => i.Operand as string == "iscHollow
               "RoR2.Run::availablePageTierDropList"), "Suppress empty Reliquaries when the book or Pages are unavailable");
 var scale = entry.Methods.Single(m => m.Name == "ScaleReliquaryWeight");
 Check(InOrder(scale, "HallowedPath.Plugin::get_HostTrial", "RoR2.DirectorCard::spawnCard",
-              "RoR2.SceneCatalog::GetSceneDefForCurrentScene", "RoR2.SceneDef::requiredExpansion",
-              "RoR2.DLC4Content::DLC4") &&
+              "RoR2.SceneCatalog::GetSceneDefForCurrentScene", "HallowedPath.Plugin::IsHallowedScene") &&
       scale.Body.Instructions.Any(i => i.Operand as string == "iscHollowChest") &&
       scale.Body.Instructions.All(i => i.OpCode != OpCodes.Stfld),
       "Host adjusts only the local Reliquary weight without writing shared card fields");
@@ -256,6 +255,11 @@ Check(InOrder(Target(progression, "OnPrePopulateSceneServer", "RoR2.SceneDirecto
               progression + "::wakeSpawnChancePerStage", progression + "::wakeSpawnCard",
               "RoR2.DirectorCore::TrySpawnObject", progression + "::hasWakeSpawned",
               progression + "::lastSpawnedWakeLoopIndex"), "Native Wake roll and loop bookkeeping");
+Check(InOrder(entry.Methods.Single(m => m.Name == "IsHallowedScene"), "RoR2.SceneDef::requiredExpansion",
+              "RoR2.DLC4Content::DLC4", "HallowedPath.TrialRoute::IsHallowedStage") &&
+      InOrder(entry.Methods.Single(m => m.Name == "AllowWake"), "HallowedPath.Plugin::get_HostTrial",
+              "RoR2.SceneCatalog::GetSceneDefForCurrentScene", "HallowedPath.Plugin::IsHallowedScene"),
+      "Native Wake rolls use the same DLC4 stage classification as Reliquaries");
 var wakeHook = entry.Methods.Single(m => m.Name == "EnsureBranchWake");
 Check(wakeRoll?.Parameters.Single().Name == "director" &&
       wakeHook.Parameters.Count(p => p.Name.StartsWith("___") && game.GetType(progression).Fields.Any(f =>
@@ -275,7 +279,15 @@ Check(InOrder(Target("RoR2.DLC4ProgressionController", "TrySpawnShrineCatastroph
       "Shrine placement hook receives the teleporter director");
 Check(InOrder(Target("RoR2.ShrineCatastropheBehavior", "ActivateMajorCatastrophe", "RoR2.Interactor"),
               provider + "::EnableMajorCatastrophe"), "Shrine arms the native trial before rewards");
-Target(provider, "HandleLesserCatastrophesServer", "RoR2.TeleporterInteraction/BaseTeleporterState");
+Check(InOrder(Target(provider, "HandleLesserCatastrophesServer", "RoR2.TeleporterInteraction/BaseTeleporterState"),
+              provider + "::SpawnLesserCatastrophesServer") &&
+      InOrder(Target(provider, "SpawnLesserCatastrophesServer", "System.Int32", "System.Boolean"),
+              provider + "::lesserCatastrophe", "UnityEngine.Networking.NetworkServer::Spawn",
+              provider + "::catastrophesSpawnedThisRun"), "Lesser Catastrophe spawn and counter use a separate hook");
+var lesser = entry.Methods.Single(m => m.Name == "AllowLesserCatastrophes");
+Check(InOrder(lesser, "HallowedPath.Plugin::get_HostTrial") &&
+      !lesser.Body.Instructions.Any(i => i.Operand is MemberReference m && m.DeclaringType?.FullName == "HallowedPath.TrialRoute"),
+      "Lesser Catastrophe suppression is independent of shrine and branch state");
 Target("RoR2.Run", "PickNextStageScene", "WeightedSelection`1<RoR2.SceneDef>");
 Check(InOrder(Target("RoR2.BazaarController", "SetUpSeerStations"), "RoR2.SceneDef::filterOutOfBazaar"),
       "Seer candidates respect the scene filter");

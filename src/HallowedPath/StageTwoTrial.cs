@@ -29,11 +29,13 @@ public sealed partial class Plugin
             Patch(typeof(DLC4CatastropheProvider), nameof(DLC4CatastropheProvider.TrySpawnShrineCatastrophe), nameof(PlaceShrine));
             Patch(typeof(ShrineCatastropheBehavior), nameof(ShrineCatastropheBehavior.ActivateMajorCatastrophe),
                 nameof(OnShrineActivated), postfix: true);
-            Patch(typeof(DLC4CatastropheProvider), "HandleLesserCatastrophesServer", nameof(AllowLesserCatastrophes));
+            Patch(typeof(DLC4CatastropheProvider), nameof(DLC4CatastropheProvider.SpawnLesserCatastrophesServer),
+                nameof(AllowLesserCatastrophes));
             Patch(typeof(Run), nameof(Run.PickNextStageScene), nameof(FilterOrdinaryStages));
             Patch(typeof(BazaarController), "SetUpSeerStations", nameof(FilterSeers), transpiler: true);
             Patch(typeof(SceneExitController), nameof(SceneExitController.Begin), nameof(AllowExit));
             InstallInteractableFilter();
+            Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(AllowWake));
             Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(EnsureBranchWake), postfix: true);
             Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.Start), nameof(HideRitualGong));
             Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.InstantiatePrefab), nameof(HideRitualGong));
@@ -91,12 +93,21 @@ public sealed partial class Plugin
             spawn.name != ReliquaryCard) return;
 
         var scene = SceneCatalog.GetSceneDefForCurrentScene();
-        if (scene && scene.requiredExpansion != DLC4Content.DLC4 && !TrialRoute.IsHallowedStage(scene.cachedName))
-            weight /= 3f;
+        if (scene && !IsHallowedScene(scene)) weight /= 3f;
     }
 
-    // The game stops rolling after a successful spawn, so 100% would miss
-    // this stage when a Wake already appeared earlier. Keep any native spawn.
+    private static bool IsHallowedScene(SceneDef scene) =>
+        scene.requiredExpansion == DLC4Content.DLC4 || TrialRoute.IsHallowedStage(scene.cachedName);
+
+    // Skip the native roll before it consumes RNG or updates the loop's Wake state.
+    private static bool AllowWake()
+    {
+        if (!HostTrial) return true;
+        var scene = SceneCatalog.GetSceneDefForCurrentScene();
+        return scene && IsHallowedScene(scene);
+    }
+
+    // Keep any native spawn. The fallback is exclusive to the two Stage 3 branches.
     private static void EnsureBranchWake(DLC4ProgressionController __instance, SceneDirector director,
         ref bool ___hasWakeSpawned, ref int ___lastSpawnedWakeLoopIndex)
     {
@@ -236,8 +247,8 @@ public sealed partial class Plugin
         if (plugin.trace) plugin.Logger.LogInfo($"Stage 2 trial armed. Page rewards={rewards}");
     }
 
-    private static bool AllowLesserCatastrophes() =>
-        !HostTrial || !instance!.trial.Spent || instance.trial.NextPortal != null;
+    // The shrine's major trial uses a separate teleporter state.
+    private static bool AllowLesserCatastrophes() => !HostTrial;
 
     // Filter a local copy before the normal roll, preserving the game's weights and RNG.
     // A custom pool with no alternative still needs a usable destination.

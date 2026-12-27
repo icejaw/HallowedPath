@@ -91,7 +91,7 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [x] Use the native Stage 2 shrine, major catastrophe and extra boss without a Page prerequisite. Keep the native duplicate and availability checks.
 - [x] Use the Conduit Canyon interaction after the overcharge. Keep the teleporter usable if a portal fails.
 - [x] Roll the Stage 3 branch once with a separate seeded generator. Preserve the ordinary teleporter destination at each step.
-- [x] Use native Page and book pickups at activation when key items are available. Keep the extra boss's own loot. Suppress Page-driven lesser catastrophes after leaving the trial for an ordinary stage.
+- [x] Use native Page and book pickups at activation when key items are available. Keep the extra boss's own loot. Suppress Page-driven Lesser Catastrophes throughout the run (0.13.0).
 - [x] Offer a Ritual Portal to the Basilica on either branch, then another from the Basilica to the Threshold. The ordinary exits always leave the path.
 - [ ] Verify the extra boss drops one conventional reward per player and that the trial grants the intended pickups in co-op.
 - [x] Replace Reincarnation with two optional boss shortcuts (0.9.0).
@@ -105,7 +105,16 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [ ] Take the regular teleporter on Quagmire to verify its ordinary Stage 4 exit.
 - [ ] On both branches, check for exactly one Ancient Sepulcher and test playing and skipping The Wake.
 - [ ] **0.10.1** — Check for a single localized Ritual Portal announcement after each successful Stage 2, 3 and 4 charge on the path.
-- [ ] Use `hp_stage2 quagmire` and `hp_stage2 caverns` to test each route through the shrine. Check the chosen destination, ordinary exit and trial rewards. Repeat after an earlier Wake if possible.
+- [ ] Use `hp_stage2 quagmire` and `hp_stage2 caverns` to test each route through the shrine. Check the chosen destination, ordinary exit and trial rewards.
+
+#### The Wake and Lesser Catastrophes (0.13.0)
+
+- [x] Skip The Wake on non-DLC4 stages. Retain the Stage 3 guarantee and native rules on other DLC4 stages.
+- [x] Block Lesser Catastrophe spawns regardless of shrine activation or route.
+- [ ] Check ordinary stages before and after leaving the path for stray altars. Confirm exactly one altar per Stage 3 branch.
+- [ ] Collect Pages before the shrine, during the branch and after leaving it. Check for no Lesser Catastrophes and a working shrine trial, extra boss and both exits.
+- [ ] Confirm vanilla Wake and Lesser Catastrophe behavior with `StageTwoTrial` disabled.
+
 #### Ritual Gongs (0.12.0)
 
 - [x] Suppress automatic and delayed Ritual Gong spawns and hide the local base on every peer with `StageTwoTrial` enabled.

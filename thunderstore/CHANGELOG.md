@@ -1,3 +1,9 @@
+# 0.13.0
+
+- Restricted The Wake to Hallowed Concepts stages. Tenebrous Quagmire and Damp Caverns still guarantee one Ancient Sepulcher on Stage 3.
+- Removed Lesser Catastrophes throughout the run. The Shrine of Descent still offers the Soul-binding Trial and extra boss.
+- Both changes follow the existing `StageTwoTrial` setting.
+
 # 0.12.0
 
 - Removed Ritual Gongs and their bases from all stages, including the Bazaar Between Time, with `StageTwoTrial` enabled.

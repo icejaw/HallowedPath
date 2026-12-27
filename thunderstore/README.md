@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.12.0 · Ritual Gong removal**
+**0.13.0 · The Wake and Lesser Catastrophes**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -30,14 +30,19 @@ required. The Primordial Teleporter still offers the moon or a loop.
 
 With `StageTwoTrial` enabled, Ritual Gongs and their bases no longer appear
 on any stage, including the Bazaar Between Time. This removes the gong
-entrance to the Winnowings. The Wake and Ritual Portals still work as before.
+entrance to the Winnowings. Ritual Portals remain available.
 
 ## The Wake and Concept Reliquaries
 
-With `StageTwoTrial` enabled, Tenebrous Quagmire and Damp Caverns each
-offer The Wake on Stage 3, even if one appeared earlier in the loop.
+With `StageTwoTrial` enabled, The Wake appears only on Hallowed Concepts
+stages. Tenebrous Quagmire and Damp Caverns each guarantee it on Stage 3.
+Other Hallowed Concepts stages keep their normal spawn rules.
 Start the event at the Ancient Sepulcher or skip it. Both stage exits
 remain available after the teleporter event.
+
+Collecting Pages no longer triggers Lesser Catastrophes on any stage
+with `StageTwoTrial` enabled. The Shrine of Descent still starts the
+Soul-binding Trial and summons the extra boss.
 
 Concept Reliquaries can appear on ordinary stages again. With
 `StageTwoTrial` enabled, their selection weight is reduced to one third
@@ -166,7 +171,7 @@ standard-order Classic or Eclipse. For co-op testing, use matching builds
 on all peers. Read the host's `BepInEx/LogOutput.log` for route events.
 Change `BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to apply.
 `StageTwoTrial` controls the shrine changes, Ritual Gong removal, trial portals, stage pools,
-Stage 3 Wake guarantee and Concept Reliquary placement.
+Lesser Catastrophes, The Wake and Concept Reliquary placement.
 Set `BossShortcuts` to false to restore Reincarnation and disable both shortcuts.
 Set `RemoveHexes` to false to restore vanilla Hexes and challenges. `BossExits`
 is the master progression switch. `TraceProgression` controls host logging.

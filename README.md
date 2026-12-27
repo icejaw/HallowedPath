@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.12.0 · Ritual Gong removal**
+**0.13.0 · The Wake and Lesser Catastrophes**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -32,14 +32,19 @@ required. The Primordial Teleporter still offers the moon or a loop.
 
 With `StageTwoTrial` enabled, Ritual Gongs and their bases no longer appear
 on any stage, including the Bazaar Between Time. This removes the gong
-entrance to the Winnowings. The Wake and Ritual Portals still work as before.
+entrance to the Winnowings. Ritual Portals remain available.
 
 ## The Wake and Concept Reliquaries
 
-With `StageTwoTrial` enabled, Tenebrous Quagmire and Damp Caverns each
-offer The Wake on Stage 3, even if one appeared earlier in the loop.
+With `StageTwoTrial` enabled, The Wake appears only on Hallowed Concepts
+stages. Tenebrous Quagmire and Damp Caverns each guarantee it on Stage 3.
+Other Hallowed Concepts stages keep their normal spawn rules.
 Start the event at the Ancient Sepulcher or skip it. Both stage exits
 remain available after the teleporter event.
+
+Collecting Pages no longer triggers Lesser Catastrophes on any stage
+with `StageTwoTrial` enabled. The Shrine of Descent still starts the
+Soul-binding Trial and summons the extra boss.
 
 Concept Reliquaries can appear on ordinary stages again. With
 `StageTwoTrial` enabled, their selection weight is reduced to one third
@@ -114,7 +119,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.12.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.13.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -199,7 +204,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.12.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.13.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 
@@ -230,7 +235,7 @@ all peers during multiplayer testing.
 
 Each peer reads `BepInEx/config/com.icejaw.hallowedpath.cfg` on startup.
 Set `Progression.StageTwoTrial` to false to restore vanilla shrine models,
-Compulsion spawns, Ritual Gongs, shrine placement, stage pools, Wake chances and
+Compulsion spawns, Ritual Gongs, shrine placement, stage pools, Lesser Catastrophes, Wake chances and
 Concept Reliquary placement while keeping the Stage 4 boss exit changes. Set
 `Progression.RemoveHexes` to false to restore vanilla Hexes and challenges.
 Set `Progression.BossShortcuts` to false to restore Reincarnation and
