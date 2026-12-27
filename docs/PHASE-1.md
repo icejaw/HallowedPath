@@ -121,8 +121,8 @@ symbol and activation sequence. A missing visual asset leaves the
 original model in place. Other sources of Pages are unchanged.
 
 - [x] Add [the Stage 2 shortcut](../README.md#skip-to-stage-2) for testing normal shrine placement (0.7.0).
-- [ ] Run `hp_stage2` as host from a fresh Stage 1 with the teleporter idle. Verify one stage clear, a single shrine and no free test build. Compare with an ordinary Stage 2 arrival.
-- [ ] Check the log for `Shrine of Descent using Compulsion model at 150%`. Check ground contact, symbol clearance, highlight and ping on a host and client.
+- [x] **0.7.0 playtest** — `hp_stage2` took the host from Siphoned Forest to Wetland Aspect. The log recorded one stage clear, one Shrine of Descent placement and the Compulsion model at 150%. The player approved the model. The screenshot shows the base seated on the slope and the Descent symbol clear of the arms.
+- [ ] Compare inventory and shrine placement with an ordinary Stage 2 arrival. Verify the interaction highlight and ping on both host and client.
 - [ ] Use the shrine once. Verify the symbol disappears, the usual rewards appear and the trial offers both exits. Check that no Compulsion quest starts.
 - [ ] Check normal and Hallowed stages for stray Compulsion spawns. Verify free Pages remain obtainable.
 - [ ] Restart with `StageTwoTrial` disabled and verify the vanilla model and Compulsion spawns return.
