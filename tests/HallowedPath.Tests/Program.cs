@@ -63,7 +63,7 @@ foreach (var field in new[] { "RoR2.SceneExitController::destinationScene", "RoR
     Check(exit?.Any(i => i.OpCode == OpCodes.Stfld && i.Operand is FieldReference f &&
         $"{f.DeclaringType.FullName}::{f.Name}" == field) == true, $"Overcharge writes {field}");
 }
-Target("RoR2.Run", "AdvanceStage", "RoR2.SceneDef");
+
 // These ordering assumptions determine whether it is safe to reuse the original reward flow.
 static bool InOrder(MethodDefinition? method, params string[] references)
 {
@@ -105,8 +105,32 @@ Check(InOrder(Target("RoR2.SceneExitController", "ModifyAdvanceStage", "RoR2.Run
 var spawn = Target("RoR2.SpawnCard", "DoSpawn", "UnityEngine.Vector3", "UnityEngine.Quaternion", "RoR2.DirectorSpawnRequest");
 Check(InOrder(spawn, "RoR2.SpawnCard::Spawn", "RoR2.SpawnCard::onSpawnedServerGlobal"),
       "Spawn hook receives the created portal");
-Check(!callbacks.Any(m => m.Name is "CompleteReaperFight" or "AdvanceStage" or "set_NetworkstageClearCount"),
-      "Plugin never repeats fight completion, forces travel or sets the stage counter");
+// Only the explicit host command may simulate a Stage 4 departure.
+var command = plugin.GetType("HallowedPath.ThresholdCommand")?.Methods.SingleOrDefault(m => m.Name == "Skip");
+var registration = command?.CustomAttributes.SingleOrDefault(a => a.AttributeType.FullName == "RoR2.ConCommandAttribute");
+Check(plugin.Assembly.CustomAttributes.Any(a => a.AttributeType.FullName == "HG.Reflection.SearchableAttribute/OptInAttribute"),
+      "Native console scans this assembly");
+Check(command is { IsStatic: true, ReturnType.FullName: "System.Void", Parameters.Count: 1 } &&
+      command.Parameters[0].ParameterType.FullName == "RoR2.ConCommandArgs" &&
+      registration?.Fields.Any(f => f.Name == "commandName" && f.Argument.Value as string == "hp_threshold") == true &&
+      registration.Fields.Any(f => f.Name == "flags" && Convert.ToInt32(f.Argument.Value) == 0),
+      "Local hp_threshold console command");
+Check(InOrder(command, "UnityEngine.Networking.NetworkServer::get_active", "HallowedPath.Plugin::get_BossExitsActive",
+              "RoR2.Run::CanPickStage", "RoR2.Run::set_NetworkstageClearCount", "RoR2.Run::nextStageScene",
+              "RoR2.Run::SetRunStopwatch", "RoR2.TeamManager::SetTeamLevel", "HallowedPath.ThresholdCommand::GiveBuild",
+              "RoR2.Stage::BeginAdvanceStage"), "Host and destination checks precede test setup and travel");
+Check(InOrder(Target("RoR2.Stage", "BeginAdvanceStage", "RoR2.SceneDef"), "RoR2.Stage::nextStage") &&
+      InOrder(Target("RoR2.Stage", "Update"), "RoR2.Stage::nextStage", "RoR2.Run::AdvanceStage") &&
+      InOrder(Target("RoR2.Run", "AdvanceStage", "RoR2.SceneDef"), "RoR2.Stage::CompleteServer",
+              "RoR2.SceneDef::preventStageAdvanceCounter", "RoR2.Run::set_NetworkstageClearCount",
+              "RoR2.Run::RecalculateDifficultyCoefficent"), "Stage travel counts the departure and updates difficulty");
+var gameCalls = plugin.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBody)
+    .SelectMany(m => m.Body.Instructions.Where(i => i.Operand is MethodReference r && r.DeclaringType.Scope.Name == "RoR2")
+        .Select(i => (Caller: m, Name: ((MethodReference)i.Operand).Name))).ToArray();
+Check(!gameCalls.Any(c => c.Name is "CompleteReaperFight" or "AdvanceStage"),
+      "Never repeat fight completion or bypass Stage travel");
+Check(gameCalls.Where(c => c.Name is "BeginAdvanceStage" or "set_NetworkstageClearCount" or "SetTeamLevel" or "SetRunStopwatch")
+               .All(c => c.Caller == command), "Only hp_threshold can skip stages or set run progress");
 foreach (var member in plugin.GetMemberReferences().Where(m => m.DeclaringType.Scope.Name == "RoR2"))
 {
     Check(member switch

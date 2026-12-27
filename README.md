@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.2.0 · Boss exits test build.** Reach Soulbound Threshold through the
+**0.3.0 · Boss exits test build.** Reach Soulbound Threshold through the
 existing Stage 4 Shrine of Descent. Defeating the Anima Harvester triggers
 the native door sequence. Leave immediately or defeat Echo of Providence
 and use the Mortal Portal there. Both routes lead to the Stage 5 scene
@@ -33,7 +33,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.2.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.3.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -45,10 +45,32 @@ Phase 1 targets against the local game. A mismatch after a game update calls
 for inspecting the changed API or IL. These checks cannot verify in-game
 behavior.
 
+## Skip to Soulbound Threshold
+
+Start a fresh solo or hosted Classic or Eclipse run with normal stage order,
+Hallowed Concepts and `BossExits` enabled. Wait for everyone to spawn on
+Stage 1. Before activating the teleporter, open the console with **Left Ctrl +
+Left Alt + backtick** and enter one command as host.
+
+| Command | Stage 5 return from either boss |
+| --- | --- |
+| `hp_threshold` or `hp_threshold meadow` | Sky Meadow |
+| `hp_threshold hatchery` | Helminth Hatchery (requires Seekers of the Storm) |
+
+The host sets the timer to 25 minutes and the player team to level 16.
+Each connected player gets 25 white items, 10 greens and an Alien Head.
+The build includes movement, a Hopoo Feather, healing, missiles and both
+bands. It preserves existing items and equipment. Use a fresh run for each
+test. The command skips shrine entry and leaves both boss fights intact.
+
+On arrival, look for `scene=champrush cleared=4` and `Boss route=Harvester`
+in the host log. Continue at step 2 below. Use step 1 separately to test
+the Ritual Portal and the game's own Stage 5 selection.
+
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.2.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.3.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

@@ -1,6 +1,6 @@
 {
   "name": "HallowedPath",
-  "version_number": "0.2.0",
+  "version_number": "0.3.0",
   "website_url": "",
   "description": "After Stage 4, defeating the Anima Harvester opens the door to Providence. Return to Stage 5 through the Mortal Portal before or after Providence.",
   "dependencies": ["bbepis-BepInExPack-5.4.2122"]

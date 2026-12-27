@@ -1,3 +1,8 @@
+# 0.3.0
+
+- Added the host console command `hp_threshold` for testing the Harvester door and both Stage 5 exits from a fresh run.
+- Use `hp_threshold hatchery` to test the Helminth Hatchery return. Sky Meadow is the default.
+
 # 0.2.0
 
 - After four stage clears in the current loop, the Harvester opens the Veil of Memory automatically.

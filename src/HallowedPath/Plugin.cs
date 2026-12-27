@@ -16,10 +16,11 @@ public sealed class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.2.0";
+    public const string PluginVersion = "0.3.0";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
+    internal static bool BossExitsActive => instance is { active: true };
     private readonly BossRoute route = new();
     private Harmony? patches;
     private bool trace;

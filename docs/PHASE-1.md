@@ -29,7 +29,9 @@ The team can activate the shrine once per run. Only taking the Ritual Portal com
 - [x] Create a separate BepInEx plugin with local DLC4 references, host event tracing, an assembly checker and a package that excludes game assemblies.
 - [ ] Validate the target methods, scene definitions and portal components against the installed game before enabling route changes. If the expansion is off or required targets are missing, leave ordinary progression intact and log the reason.
 - [ ] Start with standard stage order in Classic and Eclipse. Leave Simulacrum, Prismatic Trials and unsupported stage orders untouched. For initial co-op tests, install the same build on all peers.
-- [ ] Record an unmodified control run. Log scene, stage clear count, loop number, chosen exit and destination at each transition. Add development-only shortcuts to force either Stage 3 roll and start a boss test with a realistic Stage 4 inventory.
+- [ ] Record an unmodified control run. Log scene, stage clear count, loop number, chosen exit and destination at each transition.
+- [x] Add [the host command](../README.md#skip-to-soulbound-threshold) to start a boss test with a Stage 4 build and either Stage 5 destination (0.3.0).
+- [ ] Add development shortcuts to force either Stage 3 roll.
 
 ### 2. Prove the two exits first
 
@@ -37,7 +39,17 @@ The team can activate the shrine once per run. Only taking the Ritual Portal com
 Ritual Portal for entry. The server saves the original Stage 5 selection,
 starts the door sequence after the Harvester and replaces the final teleporter
 in Terminal Lucidity with a Mortal Portal. Route and assembly checks pass.
-The following in-game checks are still pending. See the [playtest steps](../README.md#boss-exits-playtest).
+
+**0.3.0 solo playtests** — Both exits passed. The host logs recorded
+`cleared=4 loop=0` on entry to each hidden realm and both Stage 5 destinations.
+
+| Command | Observed route after the Anima Harvester |
+|---|---|
+| `hp_threshold` | The door opened automatically. The player defeated Echo of Providence in Terminal Lucidity and took the Mortal Portal to Sky Meadow. |
+| `hp_threshold hatchery` | The player took the Mortal Portal directly from Soulbound Threshold to Helminth Hatchery, skipping Providence. |
+
+Both shortcuts bypassed the Stage 4 Ritual Portal and the game's Stage 5 roll.
+See the [playtest steps](../README.md#boss-exits-playtest) for the remaining checks.
 
 - [ ] Use a test route from a cleared Stage 4 into Soulbound Threshold. Resolve the ordinary Stage 5 destination once from the run's eligible pool and save it before entering the hidden realms.
 - [ ] After the final Harvester phase, preserve normal victory bookkeeping, the Fallen Acolyte interaction and the Mortal Portal. Trigger the existing door sequence once. No Page, sacrifice, revival or complete book should be required.
