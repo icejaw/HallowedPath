@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.8.0 · Anima Harvester rewards**
+**0.8.1 · Soulbound Threshold test build**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -82,7 +82,8 @@ interaction highlight. Activate the shrine to test its rewards and trial.
 | `hp_threshold hatchery` | Helminth Hatchery (requires Seekers of the Storm) |
 
 The host sets the timer to 25 minutes and the player team to level 16.
-Each connected player gets 25 white items, 10 greens and an Alien Head.
+Each connected player gets 35 white items (including 12 Crowbars),
+10 greens and an Alien Head.
 The build includes movement, a Hopoo Feather, healing, missiles and both
 bands. It preserves existing items and equipment. Use a fresh run for each
 test. The command skips shrine entry and leaves both boss fights intact.

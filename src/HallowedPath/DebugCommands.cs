@@ -135,7 +135,7 @@ internal static class DebugCommands
     {
         void Give(ItemDef item, int count = 1) => inventory.GiveItemPermanent(item, count);
 
-        // 25 common, 10 uncommon, 1 legendary. Keep equipment and survivor-specific items.
+        // 35 common, 10 uncommon, 1 legendary. Keep equipment and survivor-specific items.
         Give(Items.Syringe, 3);
         Give(Items.CritGlasses, 4);
         Give(Items.Hoof, 3);
@@ -143,7 +143,7 @@ internal static class DebugCommands
         Give(Items.Bear, 2);
         Give(Items.ArmorPlate, 2);
         Give(Items.Medkit, 2);
-        Give(Items.Crowbar, 2);
+        Give(Items.Crowbar, 12);
         Give(Items.StickyBomb, 3);
         Give(Items.NearbyDamageBonus, 2);
 

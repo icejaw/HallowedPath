@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.8.0 · Anima Harvester rewards**
+**0.8.1 · Soulbound Threshold test build**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -78,7 +78,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.8.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.8.1.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -115,7 +115,8 @@ interaction highlight. Activate the shrine to test its rewards and trial.
 | `hp_threshold hatchery` | Helminth Hatchery (requires Seekers of the Storm) |
 
 The host sets the timer to 25 minutes and the player team to level 16.
-Each connected player gets 25 white items, 10 greens and an Alien Head.
+Each connected player gets 35 white items (including 12 Crowbars),
+10 greens and an Alien Head.
 The build includes movement, a Hopoo Feather, healing, missiles and both
 bands. It preserves existing items and equipment. Use a fresh run for each
 test. The command skips shrine entry and leaves both boss fights intact.
@@ -127,7 +128,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.8.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.8.1 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

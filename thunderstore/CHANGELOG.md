@@ -1,3 +1,7 @@
+# 0.8.1
+
+- Added 10 Crowbars to `hp_threshold`. Each player now receives 12 Crowbars with the test build.
+
 # 0.8.0
 
 - Fixed the missing reward after the Anima Harvester fight. With Hex removal enabled, one random Hallowed item drops per participating player at the former upgraded Hallowed Shrine location.
