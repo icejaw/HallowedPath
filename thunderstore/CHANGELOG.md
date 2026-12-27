@@ -1,3 +1,7 @@
+# 0.9.3
+
+- Removed the chat announcements for the Ritual Portal in Providence's workshop and the door after the Anima Harvester fight.
+
 # 0.9.2
 
 - The Ritual Portal beside the Logbook now opens 14 seconds after the ordinary Solus Heart exit and no longer announces itself in chat.

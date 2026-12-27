@@ -206,12 +206,5 @@ public sealed partial class Plugin
         exit.destinationScene = destination;
         exit.doNotIncrementStageNumber = !workshop;
         if (trace) Logger.LogInfo($"Boss shortcut ready. source={source} target={target} position={position} return={shortcutReturn}");
-        if (workshop)
-        {
-            Chat.SendBroadcastChat(new Chat.SimpleChatMessage
-            {
-                baseToken = "A Ritual Portal to Terminal Lucidity has opened in Providence's workshop."
-            });
-        }
     }
 }

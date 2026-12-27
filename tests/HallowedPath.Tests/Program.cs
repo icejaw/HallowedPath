@@ -207,9 +207,15 @@ var completionCheck = Target("RoR2.Util", "HasCollectedBook", "RoR2.TeamIndex", 
 Check(completionCheck?.Body.Instructions.Count(i => i.OpCode == OpCodes.Callvirt && i.Operand is MethodReference method &&
       method.FullName == "System.Int32 RoR2.Inventory::GetItemCountPermanent(RoR2.ItemDef)") == 2,
       "Both N'Tormat inventory checks are patchable");
-Check(InOrder(entry.Methods.Single(m => m.Name == "CreateShortcut"), "RoR2.Run::nextStageScene",
+var createShortcut = entry.Methods.Single(m => m.Name == "CreateShortcut");
+Check(InOrder(createShortcut, "RoR2.Run::nextStageScene",
               "RoR2.CursedBookSacrificeZone::instanceList", "RoR2.SpawnCard::DoSpawn",
               "RoR2.SceneExitController::destinationScene"), "Save return and resolve location before creating shortcut");
+var ritualComplete = entry.Methods.Single(m => m.Name == "OnRitualComplete");
+Check(InOrder(ritualComplete, "RoR2.ChampRushOrbController::OpenPortal", "HallowedPath.BossRoute::FinishHarvester"),
+      "Harvester victory requests the door sequence before offering the route choice");
+Check(!InOrder(createShortcut, "RoR2.Chat::SendBroadcastChat") && !InOrder(ritualComplete, "RoR2.Chat::SendBroadcastChat"),
+      "Boss shortcuts and the Harvester door open without chat announcements");
 const string provider = "RoR2.DLC4CatastropheProvider";
 const string teleporterStates = "EntityStates.TeleporterCatastrophe.DLC4.Teleporter.";
 Check(InOrder(Target("RoR2.DLC4ProgressionController", "TrySpawnShrineCatastrophe", "RoR2.SceneDirector"),

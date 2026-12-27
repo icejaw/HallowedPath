@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.9.2 · Logbook portal timing**
+**0.9.3 · Boss shortcuts**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -33,11 +33,12 @@ required. The Primordial Teleporter still offers the moon or a loop.
 Reincarnation no longer drops or counts toward completing N'Tormat. Its
 dedicated cauldrons are hidden. Two optional Ritual Portals now open
 without a Page or sacrifice. The regular exits stay available.
+Both shortcuts and the Harvester door open without chat announcements.
 
 | Location | When to look | Destination and exit |
 |---|---|---|
 | Helminth Hatchery, in front of the workbench in Providence's workshop | Defeat the teleporter boss | Terminal Lucidity. Defeat Providence to use the original final teleporter. |
-| Solus Web, beside the Logbook | 14 seconds after the Solus Heart exit opens, without a chat announcement | Soulbound Threshold. The Mortal Portal returns to the ordinary Solus destination, including after the optional Providence fight. |
+| Solus Web, beside the Logbook | 14 seconds after the Solus Heart exit opens | Soulbound Threshold. The Mortal Portal returns to the ordinary Solus destination, including after the optional Providence fight. |
 
 Defeating Providence disables the workshop portal for the rest of that run.
 Defeating the Anima Harvester does the same for the Logbook portal.
@@ -93,7 +94,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.9.2.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.9.3.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -160,7 +161,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.9.2 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.9.3 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 
