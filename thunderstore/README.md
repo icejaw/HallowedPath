@@ -39,9 +39,13 @@ The Stage 2 trial, free Page pickups and other existing Page sources remain.
 ## Hex removal
 
 With `RemoveHexes` enabled (the default), Hexes are disabled throughout
-the run, even if you skip the shrine. The Harvester keeps its Hallowed
-item drops. The Hallowed Shrines that spend Hexes no longer appear after
-teleporters or the Harvester. The Shrine of Descent and free Pages remain.
+the run, even if you skip the shrine. The Hallowed Shrines that spend
+Hexes no longer appear after teleporters or the Harvester. The Shrine of
+Descent and free Pages remain.
+
+**Known issue in 0.7.0** — Defeating the Anima Harvester opens both exits
+but awards no Hallowed item. The arena's usual reward is a Hallowed Shrine,
+and this version disables it without a replacement.
 
 - Dark Alchemy treats a Hallowed item like a yellow item and produces
   two copies of a random green.

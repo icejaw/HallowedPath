@@ -105,7 +105,9 @@ fallback. This provisional reward still needs a balance check.
 
 Pending in-game checks on a fresh run with `removeHexes=True` in the host log
 
-- [ ] Use `hp_threshold`. Let phase two play out. Check for zero Hexes, normal Hallowed drops, no Hallowed Shrine and normal vision on Stage 5 after taking the Mortal Portal.
+- [x] **0.7.0 playtest** — The player defeated the Anima Harvester after `hp_threshold` and received zero Hexes. The log confirmed ritual completion and a Mortal Portal return to Sky Meadow with four clears.
+- [ ] Resolve the missing Harvester reward. The player saw no items after the fight. The second phase uses `ChampRushReaper.DeathState`. Only the ordinary `Reaper.DeathState` calls `DropCursedItems`. The arena calls `SpawnCauldrons` with `iscBetterHallowedShrine` at `Rewards/RewardSpawnPoint (2)`. Hex removal suppresses this interaction and currently supplies no replacement.
+- [ ] Verify normal vision on Stage 5 and no Hallowed Shrine after the fight.
 - [ ] Play the Stage 2 trial with Pages. Check both exits, no Hex cleanup wave or Hallowed Shrine, and a usable free Concept Reliquary wherever one spawns.
 - [ ] Use Dark Alchemy on a Hallowed item and a yellow item. Each should yield two copies of one green item.
 - [ ] Defeat Echo of Providence with an eligible survivor. Check only that survivor's skin unlocks. A normal win without Providence should leave the challenge locked. Repeat with a second player.

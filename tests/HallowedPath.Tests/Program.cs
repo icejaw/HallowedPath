@@ -93,9 +93,16 @@ foreach (var method in new[] { "GiveItemPermanent", "GiveItemRented", "GiveItemT
     Check(give?.Parameters[0].Name == "itemIndex", $"Harmony inventory argument for {method}");
 }
 const string rush = "RoR2.ChampRushMissionController";
-Check(InOrder(Target(rush, "TryGiveHexes", "RoR2.CharacterBody"), rush + "::HexItemCoroutine") &&
-      InOrder(Target("EntityStates.Reaper.DeathState", "DropCursedItems"), "RoR2.PickupDropTable::GeneratePickup",
-        "RoR2.PickupDropletController::CreatePickupDroplet"), "Separate Harvester Hex and Hallowed grants");
+Check(InOrder(Target(rush, "TryGiveHexes", "RoR2.CharacterBody"), rush + "::HexItemCoroutine"),
+      "Harvester Hex attack");
+// The ordinary Reaper's DropCursedItems is unrelated to the arena boss.
+// Recheck the reward path if the game adds a direct boss drop in a future update.
+var harvesterDeath = Target("EntityStates.ChampRushReaper.DeathState", "OnExit");
+Check(InOrder(harvesterDeath, "EntityStates.ChampRushReaper.DeathState::AttemptDeathBehavior",
+              "EntityStates.GenericCharacterDeath::OnExit") &&
+      !harvesterDeath!.Body.Instructions.Any(i => i.Operand is MethodReference
+          { Name: "DropCursedItems" or "CreatePickupDroplet" }),
+      "Harvester death has no direct Hallowed drop");
 const string progression = "RoR2.DLC4ProgressionController";
 Check(InOrder(Target(rush, "SpawnCauldrons"), rush + "::cauldronSpawnCard") &&
       InOrder(Target(progression, "HandleTeleporterCompleted", "RoR2.TeleporterInteraction"),
@@ -194,7 +201,7 @@ Check(!instructions.Any(i => i.OpCode == OpCodes.Stfld && i.Operand is FieldRefe
       "Progression never overwrites the ordinary teleporter destination");
 
 var complete = Target("RoR2.ChampRushMissionController", "CompleteReaperFight");
-Check(InOrder(complete, "RoR2.PortalSpawner::AttemptSpawnPortalServer",
+Check(InOrder(complete, rush + "::SpawnCauldrons", "RoR2.PortalSpawner::AttemptSpawnPortalServer",
               "RoR2.ChampRushMissionController::onRitualCompletedWithReaperServer"),
       "Mortal Portal attempt precedes the Harvester completion callback");
 var open = Target("RoR2.ChampRushOrbController", "OpenPortal", "System.Boolean");
