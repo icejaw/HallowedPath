@@ -1,3 +1,9 @@
+# 0.11.0
+
+- Concept Reliquaries now drop random N'Tormat Pages with Hex removal enabled. The director skips them if the book is disabled or the Page pool is empty.
+- Restored Concept Reliquaries to eligible ordinary stages at one third of their normal selection weight. Hallowed stages retain their full weight. Existing loose Page pickups are unchanged.
+- Updated the English Reliquary description.
+
 # 0.10.1
 
 - Removed the custom teleporter instructions. Stage 2 keeps the game's own Ritual Portal announcement, and Stages 3 and 4 now use the same localized message. Portal failures are logged without a chat prompt.

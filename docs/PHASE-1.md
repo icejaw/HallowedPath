@@ -99,14 +99,20 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 #### Stage 3 playtests (0.10.0)
 
 - [x] Guarantee The Wake on both Stage 3 branches. Keep a native spawn if present and use the game's altar and spawn points otherwise.
-- [x] Filter Concept Reliquaries out of non-DLC4 interactable rolls. Leave free Pages alone.
+- [x] **0.10.0** — Restricted Concept Reliquaries to Hallowed stages. Version 0.11.0 replaces this restriction with a reduced weight on ordinary stages.
 - [x] **Quagmire solo playtest** — `hp_stage3 quagmire` entered Tenebrous Quagmire with two clears. The host logged `Placed The Wake. scene=mire`, confirming the mod supplied the altar. The player saw The Wake and both exits. The teleporter targeted Repurposed Crater. Taking the Ritual Portal reached Lurid Basilica with three clears.
 - [x] **Caverns solo playtest** — `hp_stage3 caverns` entered Damp Caverns with two clears. The host logged `Placed The Wake. scene=fungal`. The player saw The Wake and both exits. The Ritual Portal targeted Lurid Basilica. The regular teleporter reached Sundered Grove with three clears and ended the branch.
 - [ ] Take the regular teleporter on Quagmire to verify its ordinary Stage 4 exit.
 - [ ] On both branches, check for exactly one Ancient Sepulcher and test playing and skipping The Wake.
 - [ ] **0.10.1** — Check for a single localized Ritual Portal announcement after each successful Stage 2, 3 and 4 charge on the path.
 - [ ] Use `hp_stage2 quagmire` and `hp_stage2 caverns` to test each route through the shrine. Check the chosen destination, ordinary exit and trial rewards. Repeat after an earlier Wake if possible.
-- [ ] Verify free Pages still appear on ordinary maps, Concept Reliquaries only appear on Hallowed maps, and disabling `StageTwoTrial` restores normal placement.
+#### Concept Reliquaries (0.11.0)
+
+- [x] Replace the provisional green and white loot with eligible N'Tormat Pages. Leave the original opening behavior, drop count and loose Page sources intact.
+- [x] After category weights are calculated, reduce only the Reliquary weight on non-Hallowed stages to one third. This gives a typical weight of 1 on ordinary stages, 7 on Quagmire and Caverns, and 8 on Basilica.
+- [ ] Compare ordinary stages with both Hallowed branches and Basilica over several runs. Record Reliquary counts separately from loose Pages.
+- [ ] Check the English description, Page drop and pickup with and without a book. Verify no Reincarnation drop with `BossShortcuts` enabled and no empty Reliquaries with key items disabled.
+- [ ] Verify vanilla placement with `StageTwoTrial` off and vanilla Hex loot with `RemoveHexes` off.
 
 ### 4. Remove Hexes
 
@@ -114,8 +120,7 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 Hallowed Concepts. The run's item mask excludes the Hex tier before loot
 tables are built. Direct inventory grants and the Harvester's phase two
 Hex attack are blocked. Hallowed items, Pages and the Shrine of Descent
-remain available. The free Concept Reliquary uses greens with a white
-fallback. This provisional reward still needs a balance check.
+remain available. The free Concept Reliquary now rolls a Page as of 0.11.0.
 
 Pending in-game checks on a fresh run with `removeHexes=True` in the host log
 

@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.10.1 · The Wake on Stage 3**
+**0.11.0 · Concept Reliquaries**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -35,9 +35,11 @@ offer The Wake on Stage 3, even if one appeared earlier in the loop.
 Start the event at the Ancient Sepulcher or skip it. Both stage exits
 remain available after the teleporter event.
 
-Concept Reliquaries can only roll on Hallowed Concepts stages. They keep
-their normal spawn weights there. Free Page pickups remain available on
-other stages.
+Concept Reliquaries can appear on ordinary stages again. With
+`StageTwoTrial` enabled, their selection weight is reduced to one third
+on eligible non-Hallowed stages. Hallowed Concepts stages keep their full
+weight. The number you find depends on the stage and the director's budget.
+Existing free Page pickups are unchanged.
 
 ## Boss shortcuts
 
@@ -79,8 +81,9 @@ so duplicates are possible. You can collect them before taking either exit.
 
 - Dark Alchemy treats a Hallowed item like a yellow item and produces
   two copies of a random green.
-- A free Concept Reliquary rolls a green item. If no eligible green is
-  available, it tries a white item.
+- A free Concept Reliquary rolls a random Page from the run's available
+  pool. If N'Tormat is disabled or the pool is empty, the director skips
+  the Reliquary. The normal opening sequence and drop count are unchanged.
 - For MUL-T, Mercenary, Loader, Railgunner, Void Fiend and False Son,
   defeat Echo of Providence as the corresponding survivor to earn the
   former ten-Hex skin. You can leave through the Mortal Portal afterward.
@@ -105,7 +108,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.10.1.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.11.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -190,7 +193,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.10.1 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.11.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

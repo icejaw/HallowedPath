@@ -16,7 +16,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.10.1";
+    public const string PluginVersion = "0.11.0";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -54,17 +54,18 @@ public sealed partial class Plugin : BaseUnityPlugin
         }
 
         if (instance == this && Config.Bind("Progression", "StageTwoTrial", true,
-                "Enable the Stage 2 trial and optional route, retire Compulsion, guarantee The Wake on both branches and restrict Concept Reliquaries to Hallowed Concepts stages. Restart to apply.").Value)
+                "Enable the Stage 2 trial and optional route, retire Compulsion, guarantee The Wake on both branches and make Concept Reliquaries rarer outside Hallowed Concepts stages. Restart to apply.").Value)
             InstallTrial();
 
         if (instance == this && Config.Bind("Progression", "RemoveHexes", true,
-                "Remove Hexes, replace Hex-only interactions and use Providence for the six Hex skin challenges. Restart to apply.").Value)
+                "Remove Hexes, replace Reliquary loot with Pages and use Providence for the six Hex skin challenges. Restart to apply.").Value)
             InstallHexRemoval();
 
         if (instance == this && Config.Bind("Progression", "BossShortcuts", true,
                 "Replace Reincarnation with optional portals in Helminth Hatchery and after Solus Heart. Restart to apply.").Value)
             InstallShortcuts();
 
+        DirectorCardCategorySelection.calcCardWeight += ScaleReliquaryWeight;
         BossGroup.onBossGroupDefeatedServer += OnBossGroupDefeated;
         Run.onRunSetRuleBookGlobal += OnRulesApplied;
         Run.onRunStartGlobal += OnRunStart;
@@ -92,6 +93,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        DirectorCardCategorySelection.calcCardWeight -= ScaleReliquaryWeight;
         BossGroup.onBossGroupDefeatedServer -= OnBossGroupDefeated;
         Run.onRunSetRuleBookGlobal -= OnRulesApplied;
         Run.onRunStartGlobal -= OnRunStart;

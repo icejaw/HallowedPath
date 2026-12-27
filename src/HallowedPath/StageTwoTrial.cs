@@ -33,7 +33,7 @@ public sealed partial class Plugin
             Patch(typeof(Run), nameof(Run.PickNextStageScene), nameof(FilterOrdinaryStages));
             Patch(typeof(BazaarController), "SetUpSeerStations", nameof(FilterSeers), transpiler: true);
             Patch(typeof(SceneExitController), nameof(SceneExitController.Begin), nameof(AllowExit));
-            Patch(typeof(DirectorCard), nameof(DirectorCard.IsAvailable), nameof(FilterInteractables), postfix: true);
+            InstallInteractableFilter();
             Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(EnsureBranchWake), postfix: true);
             trialInstalled = true;
             Logger.LogInfo("Stage 2 trial hooks installed.");
@@ -45,21 +45,41 @@ public sealed partial class Plugin
         }
     }
 
+    private const string ReliquaryCard = "iscHollowChest";
+    private bool interactableFilterInstalled;
+
+    private void InstallInteractableFilter()
+    {
+        if (interactableFilterInstalled) return;
+        Patch(typeof(DirectorCard), nameof(DirectorCard.IsAvailable), nameof(FilterInteractables), postfix: true);
+        interactableFilterInstalled = true;
+    }
+
     // IsAvailable resolves lazy spawn cards before the director sums weights.
-    // Exclude only the named cards, leaving unrelated rolls and free Pages alone.
     private static void FilterInteractables(DirectorCard __instance, ref bool __result)
     {
-        if (!__result || instance is not { trialEnabled: true } ||
-            __instance.spawnCard is not InteractableSpawnCard card || !card) return;
+        if (!__result || __instance.spawnCard is not InteractableSpawnCard card || !card) return;
 
-        if (card.name is "iscShrineCompulsion" or "iscShrineCompulsionRare")
+        if (instance is { trialEnabled: true } && card.name is "iscShrineCompulsion" or "iscShrineCompulsionRare")
             __result = false;
-        else if (card.name == "iscHollowChest")
+        else if (card.name == ReliquaryCard && HexFree)
         {
-            var scene = SceneCatalog.GetSceneDefForCurrentScene();
-            if (scene && scene.requiredExpansion != DLC4Content.DLC4 && !TrialRoute.IsHallowedStage(scene.cachedName))
-                __result = false;
+            var book = DLC4Content.KeyItems.CursedBook;
+            var run = Run.instance;
+            __result = book && run.IsKeyItemAvailable(book.keyItemIndex) && run.availablePageTierDropList.Count > 0;
         }
+    }
+
+    // With Compulsion retired the Reliquary is the last card in its category.
+    // Scale its final weight after normalization. Don't mutate shared cards.
+    private static void ScaleReliquaryWeight(DirectorCard card, ref float weight)
+    {
+        if (!HostTrial || card.spawnCard is not InteractableSpawnCard spawn || !spawn ||
+            spawn.name != ReliquaryCard) return;
+
+        var scene = SceneCatalog.GetSceneDefForCurrentScene();
+        if (scene && scene.requiredExpansion != DLC4Content.DLC4 && !TrialRoute.IsHallowedStage(scene.cachedName))
+            weight /= 3f;
     }
 
     // The game stops rolling after a successful spawn, so 100% would miss

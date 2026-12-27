@@ -47,6 +47,7 @@ public sealed partial class Plugin
             Patch(typeof(DLC4ProgressionController), "HandleTeleporterBeginCharging", nameof(AllowHexEvent));
             Patch(typeof(BasicPickupDropTable), "GenerateWeightedSelection", nameof(FillReliquary), postfix: true);
 
+            InstallInteractableFilter();
             InstallGrantGuards();
 
             foreach (var name in new[] { nameof(CursedBookBodyBehavior.CanUpgradePickup),
@@ -165,14 +166,10 @@ public sealed partial class Plugin
     {
         if (!HexFree || ___selector.Count != 0 || __instance.hexWeight <= 0f ||
             __instance.name != "dtHollowChest") return;
-        AddEligible(run.availableTier2DropList);
-        if (___selector.Count == 0) AddEligible(run.availableTier1DropList);
-
-        void AddEligible(List<PickupIndex> pool)
-        {
-            foreach (var pickup in pool)
-                if (__instance.PassesFilter(pickup)) ___selector.AddChoice(new UniquePickup(pickup), 1f);
-        }
+        // Use the same filtered Page pool as ordinary Page drops. Run rules
+        // have already removed Reincarnation when BossShortcuts is enabled.
+        foreach (var pickup in run.availablePageTierDropList)
+            if (__instance.PassesFilter(pickup)) ___selector.AddChoice(new UniquePickup(pickup), 1f);
     }
 
     // The spell reads previousTier separately for targeting, preview and the actual
@@ -222,7 +219,7 @@ public sealed partial class Plugin
     {
         var replacement = token switch
         {
-            "HOLLOWCHEST_DESCRIPTION" => "Contains a random uncommon item. Free.",
+            "HOLLOWCHEST_DESCRIPTION" => "Contains a random Page for N'Tormat. Free.",
             "ACHIEVEMENT_TOOLBOTCLEARGAMEHEXES_DESCRIPTION" => "As MUL-T, defeat Echo of Providence.",
             "ACHIEVEMENT_MERCCLEARGAMEHEXES_DESCRIPTION" => "As Mercenary, defeat Echo of Providence.",
             "ACHIEVEMENT_LOADERCLEARGAMEHEXES_DESCRIPTION" => "As Loader, defeat Echo of Providence.",

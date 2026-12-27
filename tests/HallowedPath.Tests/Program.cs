@@ -131,6 +131,13 @@ Check(InOrder(Target(basic, "GenerateWeightedSelection", "RoR2.Run"), basic + ":
       game.GetType(basic).Fields.Any(f => f.Name == "selector" &&
         f.FieldType.FullName == "WeightedSelection`1<RoR2.UniquePickup>"), "Concept Reliquary selection hook");
 
+var fill = entry.Methods.Single(m => m.Name == "FillReliquary");
+Check(InOrder(fill, "HallowedPath.Plugin::get_HexFree", "RoR2.Run::availablePageTierDropList",
+              basic + "::PassesFilter") &&
+      !fill.Body.Instructions.Any(i => i.Operand is FieldReference { Name: "availableTier1DropList" or "availableTier2DropList" }),
+      "Reliquaries use only the run's filtered Page pool");
+Check(InOrder(Target("RoR2.ChestBehavior", "Roll"), "RoR2.ChestBehavior::dropTable",
+              "RoR2.PickupDropTable::GeneratePickup"), "Chest uses its native pickup roll");
 const string book = "RoR2.Items.CursedBookBodyBehavior";
 foreach (var (method, reads) in new[] {
     (Target(book, "CanUpgradePickup", "RoR2.GenericPickupController"), 2),
@@ -168,8 +175,18 @@ Check(InOrder(Target("RoR2.DirectorCard", "IsAvailable"), "RoR2.DirectorCard::sp
               "RoR2.DirectorCard::IsAvailable"), "Both director passes respect Compulsion and Reliquary exclusions");
 var interactables = entry.Methods.Single(m => m.Name == "FilterInteractables");
 Check(interactables.Body.Instructions.Any(i => i.Operand as string == "iscHollowChest") &&
-      InOrder(interactables, "RoR2.SceneCatalog::GetSceneDefForCurrentScene", "RoR2.SceneDef::requiredExpansion",
-              "RoR2.DLC4Content::DLC4"), "Concept Reliquary filter checks the current expansion");
+      InOrder(interactables, "HallowedPath.Plugin::get_HexFree", "RoR2.Run::IsKeyItemAvailable",
+              "RoR2.Run::availablePageTierDropList"), "Suppress empty Reliquaries when the book or Pages are unavailable");
+var scale = entry.Methods.Single(m => m.Name == "ScaleReliquaryWeight");
+Check(InOrder(scale, "HallowedPath.Plugin::get_HostTrial", "RoR2.DirectorCard::spawnCard",
+              "RoR2.SceneCatalog::GetSceneDefForCurrentScene", "RoR2.SceneDef::requiredExpansion",
+              "RoR2.DLC4Content::DLC4") &&
+      scale.Body.Instructions.Any(i => i.Operand as string == "iscHollowChest") &&
+      scale.Body.Instructions.All(i => i.OpCode != OpCodes.Stfld),
+      "Host adjusts only the local Reliquary weight without writing shared card fields");
+Check(InOrder(game.GetType(selection).Methods.Single(m => m.Name == "GenerateDirectorCardWeightedSelection"),
+              selection + "::SumAllWeightsInCategory", "RoR2.DirectorCard::selectionWeight", selection + "::calcCardWeight",
+              selection + "/CalcCardWeight::Invoke"), "Adjust Reliquary frequency after category normalization");
 const string descent = "RoR2.ShrineCatastropheBehavior";
 Check(InOrder(Target(descent, "Awake"), descent + "::purchaseInteraction") &&
       InOrder(Target(descent, "ActivateMajorCatastrophe", "RoR2.Interactor"),
