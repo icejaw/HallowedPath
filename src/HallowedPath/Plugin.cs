@@ -12,11 +12,11 @@ namespace HallowedPath;
 
 [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
 [BepInProcess("Risk of Rain 2.exe")]
-public sealed class Plugin : BaseUnityPlugin
+public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.3.0";
+    public const string PluginVersion = "0.4.0";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -53,8 +53,13 @@ public sealed class Plugin : BaseUnityPlugin
             }
         }
 
+        if (instance == this && Config.Bind("Progression", "StageTwoTrial", true,
+                "Move the Shrine of Descent to Stage 2 and offer a separate Ritual Portal. Restart to apply.").Value)
+            InstallTrial();
+
         Run.onRunStartGlobal += OnRunStart;
         Run.onRunDestroyGlobal += OnRunEnd;
+        TeleporterInteraction.onTeleporterChargedGlobal += OnTeleporterCharged;
         Stage.onServerStageBegin += OnStageBegin;
         Stage.onServerStageComplete += OnStageComplete;
         SceneExitController.onBeginExit += OnExitBegin;
@@ -69,6 +74,7 @@ public sealed class Plugin : BaseUnityPlugin
     {
         Run.onRunStartGlobal -= OnRunStart;
         Run.onRunDestroyGlobal -= OnRunEnd;
+        TeleporterInteraction.onTeleporterChargedGlobal -= OnTeleporterCharged;
         Stage.onServerStageBegin -= OnStageBegin;
         Stage.onServerStageComplete -= OnStageComplete;
         SceneExitController.onBeginExit -= OnExitBegin;
@@ -76,6 +82,7 @@ public sealed class Plugin : BaseUnityPlugin
         OverchargingState.OverchargingStateChange -= OnOvercharge;
         ChampRushMissionController.onRitualCompletedWithReaperServer -= OnRitualComplete;
         BossDeath.onProvidenceDefeatedServer -= OnProvidenceDefeated;
+        ResetTrial();
         if (instance == this) instance = null;
         ResetRoute();
         patches?.UnpatchSelf();
@@ -90,20 +97,26 @@ public sealed class Plugin : BaseUnityPlugin
         portalHandle = default;
     }
 
+    private static bool SupportedRun(Run run) =>
+        (run.GetType() == typeof(Run) || run is EclipseRun) && run.ruleBook.stageOrder == StageOrder.Normal;
+
     private void OnRunStart(Run run)
     {
+        ResetTrial();
         ResetRoute();
         active = false;
-        if (!NetworkServer.active) return;
         bool dlc = DLC4Content.DLC4 && run.IsExpansionEnabled(DLC4Content.DLC4);
-        active = instance == this && dlc && (run.GetType() == typeof(Run) || run is EclipseRun)
-                 && run.ruleBook.stageOrder == StageOrder.Normal;
-        if (trace) Logger.LogInfo($"Run started. seed={run.seed} dlc4={dlc} bossExits={active}");
+        bool supported = instance == this && dlc && SupportedRun(run);
+        trialEnabled = trialInstalled && supported;
+        if (!NetworkServer.active) return;
+        active = supported;
+        if (trace) Logger.LogInfo($"Run started. seed={run.seed} dlc4={dlc} bossExits={active} stageTwoTrial={trialEnabled}");
     }
 
     private void OnRunEnd(Run run)
     {
         active = false;
+        ResetTrial();
         ResetRoute();
         if (trace && NetworkServer.active) Logger.LogInfo("Run ended.");
     }
@@ -116,6 +129,7 @@ public sealed class Plugin : BaseUnityPlugin
         TraceStage("entered", stage);
         var run = Run.instance;
         if (!active || !run || !stage || !stage.sceneDef) return;
+        if (trialEnabled) TrialArrival(stage.sceneDef, run.stageClearCountInCurrentLoop);
         route.Arrive(stage.sceneDef.cachedName, run.stageClearCountInCurrentLoop, StageFive(run, run.nextStageScene));
         if (route.Current == BossRoute.Phase.Outside)
         {
@@ -154,6 +168,11 @@ public sealed class Plugin : BaseUnityPlugin
         if (!NetworkServer.active || !run || !exit) return;
         // Begin has already resolved the destination. The count modifier reads its flag later.
         var target = exit.destinationScene;
+        if (trialEnabled && trial.Offer != null)
+        {
+            trial.Depart(exit == ritualPortal, target ? target.cachedName : null);
+            if (trace) Logger.LogInfo($"Trial exit accepted. ritual={trial.Pending != null} target={SceneName(target)}");
+        }
         if (active && target)
         {
             if (route.DepartStageFour(run.stageClearCountInCurrentLoop, target.cachedName,
@@ -168,8 +187,13 @@ public sealed class Plugin : BaseUnityPlugin
 
     private void OnSpawned(SpawnCard.SpawnResult result)
     {
-        if (!active || !returnStage || !NetworkServer.active || !result.spawnedInstance ||
+        if (!active || !NetworkServer.active || !result.spawnedInstance ||
             result.spawnRequest == null || !result.spawnRequest.spawnCard) return;
+        if (trialEnabled && trial.Armed && trialTeleporter && trialTeleporter!.mainStateMachine &&
+            trialTeleporter.mainStateMachine.state is OverchargingState state &&
+            result.spawnRequest.spawnCard == state.portalSpawnCard)
+            ritualPortal = result.spawnedInstance.GetComponentInChildren<SceneExitController>(true);
+        if (!returnStage) return;
         if (route.Current == BossRoute.Phase.Harvester)
         {
             var mission = ChampRushMissionController.instance;
@@ -197,6 +221,11 @@ public sealed class Plugin : BaseUnityPlugin
 
     private void OnOvercharge(bool overcharging)
     {
+        if (!overcharging && trialEnabled && IsTrialTeleporter())
+        {
+            TeleporterInteraction.instance.isOverCharged = false;
+            if (NetworkServer.active) CompleteTrial();
+        }
         if (trace && NetworkServer.active) Logger.LogInfo($"Soul-binding Trial overcharge active={overcharging}");
     }
 

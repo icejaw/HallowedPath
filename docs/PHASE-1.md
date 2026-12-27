@@ -13,14 +13,17 @@
 | Stage 2 | Finish the overcharge and defeat the extra boss | Award the trial loot once. The charged teleporter and Ritual Portal are both usable. |
 | Stage 2 after the trial | Use the normal teleporter | Continue to the ordinary Stage 3 destination with the trial rewards |
 | Stage 2 after the trial | Take the Ritual Portal | Tenebrous Quagmire or Damp Caverns, 50/50 |
-| Either Hallowed Stage 3 | Complete the teleporter and continue | Lurid Basilica, Stage 4 |
-| Lurid Basilica | Complete the teleporter and continue | Soulbound Threshold |
+| Either Hallowed Stage 3 | Take the regular teleporter or Ritual Portal | Ordinary Stage 4 or Lurid Basilica, respectively |
+| Lurid Basilica | Take the regular teleporter or Ritual Portal | Standard Stage 5 or Soulbound Threshold, respectively |
 | Anima Harvester defeated | Take the Mortal Portal | Standard Stage 5 |
 | Anima Harvester defeated | Enter the broken doorway | Terminal Lucidity |
 | Echo of Providence defeated | Collect rewards and leave | Same standard Stage 5 |
 | Sky Meadow or eligible Helminth Hatchery | Use the Primordial Teleporter | Normal moon or loop choice |
 
-The team can activate the shrine once per run. Only taking the Ritual Portal commits the team to the Hallowed path. Choosing the normal teleporter or another portal on Stage 2 leaves the original destination rules intact, even if the player already holds Pages. The trial remains spent either way. Once on the Hallowed path, a Bazaar visit preserves the pending destination. An exit that permanently leaves the path clears the pending override.
+The team can activate the shrine once per run. Each Ritual Portal advances
+one step along the Hallowed path. Taking the regular teleporter, a Blue
+Portal or any other exit ends the branch. Keep the rewards and the ordinary
+destination. Neither Pages nor a Bazaar visit commits a player to this path.
 
 ## Build order
 
@@ -60,14 +63,17 @@ See the [playtest steps](../README.md#boss-exits-playtest) for the remaining che
 
 ### 3. Connect the entrance and the middle stages
 
-- [ ] Store route state per run on the server. Track the trial activation, selected branch, next ordinary destination and whether the door has already opened. Clear the state on run end or restart.
-- [ ] Exclude the three Hallowed stages from ordinary stage rolls and Bazaar Seer offers. Keep them in the scene catalog for explicit routing.
-- [ ] Spawn one Shrine of Descent on eligible Stage 2 maps without the Page prerequisite. Reuse the existing major catastrophe and extra boss. Prevent duplicate vanilla shrine placement.
-- [ ] Keep the normal exit locked while the trial is in progress. On success, preserve the fully charged teleporter and its ordinary destination. Suppress the post-trial lockout on this teleporter only. If the Ritual Portal fails to spawn, the team must still be able to leave.
-- [ ] Resolve the 50/50 choice once on the server with a seeded roll for the Ritual Portal alone. Preserve the ordinary Stage 3 roll. Mark the route active only when the server accepts travel through the Ritual Portal. Both exits must advance the stage count exactly once.
-- [ ] Keep the trial reward independent of the chosen exit. The target is one extra conventional teleporter drop per player, with the book and Page granted at shrine activation. Leaving by another exit must not trigger Hallowed routing or Page-driven Catastrophes on ordinary stages.
-- [ ] Route both Stage 3 environments to the Basilica. Route the Basilica's completed teleporter to the Threshold. A temporary side trip must not reroll the branch or redirect an unrelated portal.
-- [ ] Suppress alternate early routes into the two boss realms, including Reincarnation shortcuts. Block competing stage-changing offers on the path when they would bypass its progression. Check for stranded exits before disabling any vanilla fallback.
+**0.4.0** implements these choices. In-game testing is pending.
+
+- [x] Track the trial and accepted exits per run. Only the chosen Ritual Portal carries progression to the next stage.
+- [x] Exclude the three Hallowed stages from ordinary rolls and Bazaar Seer offers. Preserve a custom pool if filtering would leave it empty.
+- [x] Use the native Stage 2 shrine, major catastrophe and extra boss without a Page prerequisite. Keep the native duplicate and availability checks.
+- [x] Use the Conduit Canyon interaction after the overcharge. Keep the teleporter usable if a portal fails.
+- [x] Roll the Stage 3 branch once with a separate seeded generator. Preserve the ordinary teleporter destination at each step.
+- [x] Use native Page and book pickups at activation when key items are available. Keep the extra boss's own loot. Suppress Page-driven lesser catastrophes after leaving the trial for an ordinary stage.
+- [x] Offer a Ritual Portal to the Basilica on either branch, then another from the Basilica to the Threshold. The ordinary exits always leave the path.
+- [ ] Verify the extra boss drops one conventional reward per player and that the trial grants the intended pickups in co-op.
+- [ ] Address alternate early boss access through Reincarnation separately.
 
 ### 4. Run the acceptance tests
 
@@ -79,12 +85,14 @@ See the [playtest steps](../README.md#boss-exits-playtest) for the remaining che
 | Complete trial, then use Blue Portal | Normal Bazaar and Seer rules apply. No Hallowed destination is queued. |
 | Ritual Portal fails to spawn | Normal teleporter remains usable after the trial. |
 | Two players choose different exits at nearly the same time | The server accepts a single exit. Everyone reaches the same Stage 3 with one stage increment. |
+| Regular teleporter on Quagmire or Caverns | Ordinary Stage 4 with no Hallowed continuation |
+| Regular teleporter on Basilica | Standard Stage 5 without either boss |
 | Force Quagmire and take Mortal Portal | Basilica → Threshold → Stage 5 |
 | Force Caverns and take Mortal Portal | Basilica → Threshold → Stage 5 |
 | Force Quagmire and defeat Providence | Basilica → Threshold → Terminal Lucidity → Stage 5 |
 | Force Caverns and defeat Providence | Same progression, exactly one reward sequence |
 | Harvester dies with incomplete book | Both exits accessible. Acolyte can still be revived. |
-| Blue Portal during the branch | Bazaar visit resumes the correct destination. No stale Seer choices. |
+| Blue Portal during the branch | Bazaar resumes ordinary progression. No stale Ritual Portal or Hallowed Seer offer. |
 | Seekers of the Storm disabled | Helminth Hatchery never selected |
 | Two-player host and client | Same choice, visible door state, functional exits, no duplicate spawn or reward |
 | Eclipse, loop, death and new run | Correct stage count, no forced early ending, no stale state |

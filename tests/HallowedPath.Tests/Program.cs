@@ -72,11 +72,40 @@ static bool InOrder(MethodDefinition? method, params string[] references)
     foreach (var i in method.Body.Instructions)
     {
         if (i.Operand is not MemberReference m ||
-            $"{m.DeclaringType.FullName}::{m.Name}" != references[index]) continue;
+            $"{m.DeclaringType?.FullName}::{m.Name}" != references[index]) continue;
         if (++index == references.Length) return true;
     }
     return false;
 }
+
+const string provider = "RoR2.DLC4CatastropheProvider";
+const string teleporterStates = "EntityStates.TeleporterCatastrophe.DLC4.Teleporter.";
+Check(InOrder(Target("RoR2.DLC4ProgressionController", "TrySpawnShrineCatastrophe", "RoR2.SceneDirector"),
+              "RoR2.SceneDirector::teleporterSpawnCard", provider + "::TrySpawnShrineCatastrophe"),
+      "Shrine placement hook receives the teleporter director");
+Check(InOrder(Target("RoR2.ShrineCatastropheBehavior", "ActivateMajorCatastrophe", "RoR2.Interactor"),
+              provider + "::EnableMajorCatastrophe"), "Shrine arms the native trial before rewards");
+Target(provider, "HandleLesserCatastrophesServer", "RoR2.TeleporterInteraction/BaseTeleporterState");
+Target("RoR2.Run", "PickNextStageScene", "WeightedSelection`1<RoR2.SceneDef>");
+Check(InOrder(Target("RoR2.BazaarController", "SetUpSeerStations"), "RoR2.SceneDef::filterOutOfBazaar"),
+      "Seer candidates respect the scene filter");
+Check(InOrder(Target("RoR2.DLC4ProgressionController", "RewardAllPlayersPages", "RoR2.TeamIndex"),
+              "RoR2.Inventory::get_keyItem", "RoR2.DLC4ProgressionController::SpawnPageReward",
+              "RoR2.DLC4BookManagerServer::CanSpawnBook"), "Native Page reward checks for existing books");
+Check(InOrder(Target("RoR2.EntityStateMachine", "SetState", "EntityStates.EntityState"),
+              "EntityStates.EntityState::OnExit", "RoR2.EntityStateMachine::set_state", "EntityStates.EntityState::OnEnter"),
+      "The old overcharge state is visible throughout portal creation");
+Check(InOrder(overcharge, teleporterStates + "OverchargingState::portalSpawnCard", "RoR2.DirectorCore::TrySpawnObject",
+              "RoR2.SceneExitController::destinationScene", "RoR2.TeleporterInteraction::isOverCharged",
+              teleporterStates + "OverchargingState::OverchargingStateChange"), "Trial event runs after vanilla portal setup");
+Check(InOrder(Target(teleporterStates + "ChargedState", "OnEnter"), "RoR2.TeleporterInteraction/ChargedState::OnEnter",
+              "RoR2.Util::KarmaEventTrigger", teleporterStates + "ChargedState::isConduitCanyon",
+              teleporterStates + "ChargedState::sacrificeZonePrefab"), "Conduit branch keeps rewards and bypasses lockout");
+Check(InOrder(Target(teleporterStates + "ChargedState", "GetInteractability", "RoR2.Interactor"),
+              teleporterStates + "ChargedState::isConduitCanyon"), "Teleporter is usable on the Conduit branch");
+Check(!instructions.Any(i => i.OpCode == OpCodes.Stfld && i.Operand is FieldReference f &&
+          f.DeclaringType.FullName == "RoR2.Run" && f.Name == "nextStageScene"),
+      "Progression never overwrites the ordinary teleporter destination");
 
 var complete = Target("RoR2.ChampRushMissionController", "CompleteReaperFight");
 Check(InOrder(complete, "RoR2.PortalSpawner::AttemptSpawnPortalServer",
@@ -144,6 +173,7 @@ foreach (var member in plugin.GetMemberReferences().Where(m => m.DeclaringType.S
 Console.WriteLine($"{checks - failures}/{checks} assembly checks passed. Game module {game.Mvid}");
 var previous = (checks, failures);
 BossRouteTests.Run(Check);
+TrialRouteTests.Run(Check);
 int routeChecks = checks - previous.checks;
 Console.WriteLine($"{routeChecks - (failures - previous.failures)}/{routeChecks} route checks passed.");
 return failures == 0 ? 0 : 1;

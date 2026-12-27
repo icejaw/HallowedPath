@@ -2,17 +2,31 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.3.0 · Boss exits test build.** Reach Soulbound Threshold through the
-existing Stage 4 Shrine of Descent. Defeating the Anima Harvester triggers
-the native door sequence. Leave immediately or defeat Echo of Providence
-and use the Mortal Portal there. Both routes lead to the Stage 5 scene
-the run selected on Stage 4. Moon and loop choices stay on Stage 5.
+**0.4.0 · Optional Ritual Portals**
 
-The new Stage 2 entrance and Hallowed Stage 3/4 rotation are still planned.
-The existing shrine placement and Page requirements for entering the
-Threshold remain in effect. Earlier visits, unrelated visits to Terminal
-Lucidity, nonstandard stage order and unsupported game modes retain their
-usual behavior. The plugin supports Classic and Eclipse with DLC4 enabled.
+Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
+On Stage 2, activate the Shrine of Descent before starting the teleporter.
+No Pages are required. With key items enabled, look for a Page pickup per
+eligible player and N'Tormat for anyone who needs it. Finish the Soul-binding
+Trial and defeat the extra boss.
+
+At each step the **teleporter** continues the regular run. Take the
+**Ritual Portal** to continue the Hallowed path.
+
+| After charging | Teleporter | Ritual Portal |
+|---|---|---|
+| Stage 2 with trial | Ordinary Stage 3 | Tenebrous Quagmire or Damp Caverns (50/50) |
+| Either Hallowed Stage 3 | Ordinary Stage 4 | Lurid Basilica |
+| Lurid Basilica | Sky Meadow or Helminth Hatchery | Soulbound Threshold |
+
+The shrine can be activated once per run. Ignoring it leaves the normal
+teleporter event intact. Leaving through another exit keeps your rewards
+and ends the branch. The later Ritual Portals require no further trials.
+
+Defeat the Anima Harvester to open the door to Echo of Providence.
+The Mortal Portal before or after Providence leads to the same Stage 5
+that the Basilica teleporter offered. No sacrifice or complete book is
+required. The Primordial Teleporter still offers the moon or a loop.
 
 See [the Phase 1 plan](docs/PHASE-1.md) for the full planned route.
 
@@ -33,7 +47,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.3.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.4.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -70,13 +84,17 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.3.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.4.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 
-1. Start a normal-order run with Hallowed Concepts. Collect enough Pages
-   before Stage 4 for the vanilla shrine to spawn. Save the trial for Stage 4.
-   Use the shrine, finish the overcharge and take the Ritual Portal.
+1. Enter Stage 2 without Pages. Check for one shrine, activate it and
+   verify the Page and book pickups. Finish the trial and follow each
+   Ritual Portal. Look for `Choice ready` in the log on stages 2, 3 and 4.
+   Compare the saved Basilica teleporter destination with the boss exits.
+   In separate runs, use the regular teleporter at each choice to check
+   that the path ends and stage count advances once. Also ignore the shrine
+   entirely in a control run.
 2. Look for `Boss route=Harvester` and record the saved return scene.
    Defeat both Harvester phases without using Reincarnation. Check that
    the door opens once, the portal becomes interactive, the Mortal Portal
@@ -90,12 +108,18 @@ all peers during multiplayer testing.
 5. Check an earlier Threshold visit and a direct Reincarnation visit to
    Terminal Lucidity for unchanged behavior. Restart the run to check cleanup.
 
-The host reads `BepInEx/config/com.icejaw.hallowedpath.cfg` on startup.
-Set `Progression.BossExits` to false for a vanilla control run.
+Each peer reads `BepInEx/config/com.icejaw.hallowedpath.cfg` on startup.
+Set `Progression.StageTwoTrial` to false to restore vanilla shrine placement
+and stage pools while keeping the Stage 4 boss exit changes. Set
+`Progression.BossExits` to false to disable both features. Restart after edits.
 `Diagnostics.TraceProgression` controls logging independently.
 
 ## Implementation
 
+- `TrialRoute` tracks the first accepted exit. Each Ritual Portal uses its
+  own destination. The ordinary teleporter retains the game's weighted roll.
+- The trial reuses the DLC charged state’s Conduit Canyon behavior. Later
+  portals use the original Ritual Portal spawn card after a normal charge.
 - `BossRoute` keeps the original eligible Sky Meadow or Helminth Hatchery
   destination per run. Other scene pools are left to the game's routing.
 - A server event after the Harvester's ritual starts the orb and door.

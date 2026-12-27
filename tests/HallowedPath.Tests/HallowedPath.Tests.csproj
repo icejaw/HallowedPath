@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <Compile Include="../../src/HallowedPath/BossRoute.cs" Link="BossRoute.cs" />
+    <Compile Include="../../src/HallowedPath/TrialRoute.cs" Link="TrialRoute.cs" />
     <PackageReference Include="Mono.Cecil" Version="0.11.4" />
     <ProjectReference Include="../../src/HallowedPath/HallowedPath.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

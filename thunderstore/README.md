@@ -1,21 +1,30 @@
 # Hallowed Path
 
-**0.3.0 · Boss exits playtest**
+**0.4.0 · Optional Ritual Portals**
 
-Use the Shrine of Descent on **Stage 4** and take the Ritual Portal. Defeat
-the Anima Harvester and watch for the door to open. You can leave by the
-Mortal Portal or fight Echo of Providence. After Providence, collect your
-reward and take the Mortal Portal to the same Stage 5 destination.
+Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
+On Stage 2, activate the Shrine of Descent before starting the teleporter.
+No Pages are required. With key items enabled, look for a Page pickup per
+eligible player and N'Tormat for anyone who needs it. Finish the Soul-binding
+Trial and defeat the extra boss.
 
-Sky Meadow or Helminth Hatchery retains the normal moon and loop choice.
-The door needs no sacrifice, complete book or Reincarnation.
+At each step the **teleporter** continues the regular run. Take the
+**Ritual Portal** to continue the Hallowed path.
 
-## Scope
+| After charging | Teleporter | Ritual Portal |
+|---|---|---|
+| Stage 2 with trial | Ordinary Stage 3 | Tenebrous Quagmire or Damp Caverns (50/50) |
+| Either Hallowed Stage 3 | Ordinary Stage 4 | Lurid Basilica |
+| Lurid Basilica | Sky Meadow or Helminth Hatchery | Soulbound Threshold |
 
-This build uses the existing entrance. Collect enough Pages before Stage 4
-to spawn the shrine. The new Stage 2 entry and the revised stage rotation
-are planned for later. Earlier trips to the Threshold and direct visits to
-Providence keep their original behavior.
+The shrine can be activated once per run. Ignoring it leaves the normal
+teleporter event intact. Leaving through another exit keeps your rewards
+and ends the branch. The later Ritual Portals require no further trials.
+
+Defeat the Anima Harvester to open the door to Echo of Providence.
+The Mortal Portal before or after Providence leads to the same Stage 5
+that the Basilica teleporter offered. No sacrifice or complete book is
+required. The Primordial Teleporter still offers the moon or a loop.
 
 ## Skip to Soulbound Threshold
 
@@ -40,6 +49,7 @@ test. The command skips shrine entry and leaves both boss fights intact.
 Use an isolated BepInExPack profile with Hallowed Concepts enabled in
 standard-order Classic or Eclipse. For co-op testing, use matching builds
 on all peers. Read the host's `BepInEx/LogOutput.log` for route events.
-Set `BossExits` or `TraceProgression` in
-`BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to change routing
-or logging independently. Both settings default to enabled.
+Change `BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to apply.
+`StageTwoTrial` controls the shrine, portals and stage pools. `BossExits`
+is the master progression switch. `TraceProgression` controls host logging.
+All three default to enabled. Use matching settings on all peers.

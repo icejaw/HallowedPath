@@ -1,3 +1,10 @@
+# 0.4.0
+
+- Moved the Shrine of Descent to Stage 2 and removed its Page prerequisite.
+- Kept the regular teleporter usable after the trial. Only the Ritual Portal continues the path at each of stages 2, 3 and 4.
+- Added a seeded choice between Tenebrous Quagmire and Damp Caverns. Both lead to Lurid Basilica, then Soulbound Threshold.
+- Removed the three Hallowed stages from ordinary rolls and Bazaar Seer offers. Added the StageTwoTrial setting.
+
 # 0.3.0
 
 - Added the host console command `hp_threshold` for testing the Harvester door and both Stage 5 exits from a fresh run.
