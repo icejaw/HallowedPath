@@ -101,8 +101,10 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [x] Guarantee The Wake on both Stage 3 branches. Keep a native spawn if present and use the game's altar and spawn points otherwise.
 - [x] Filter Concept Reliquaries out of non-DLC4 interactable rolls. Leave free Pages alone.
 - [x] **Quagmire solo playtest** — `hp_stage3 quagmire` entered Tenebrous Quagmire with two clears. The host logged `Placed The Wake. scene=mire`, confirming the mod supplied the altar. The player saw The Wake and both exits. The teleporter targeted Repurposed Crater. Taking the Ritual Portal reached Lurid Basilica with three clears.
-- [ ] Run `hp_stage3 caverns`. Verify two clears, The Wake and both exits. Check the host log for `Placed The Wake` or `The Wake already present`.
-- [ ] On both branches, check for exactly one Ancient Sepulcher, test playing and skipping The Wake, and take the regular teleporter to verify the ordinary Stage 4 exit.
+- [x] **Caverns solo playtest** — `hp_stage3 caverns` entered Damp Caverns with two clears. The host logged `Placed The Wake. scene=fungal`. The player saw The Wake and both exits. The Ritual Portal targeted Lurid Basilica. The regular teleporter reached Sundered Grove with three clears and ended the branch.
+- [ ] Take the regular teleporter on Quagmire to verify its ordinary Stage 4 exit.
+- [ ] On both branches, check for exactly one Ancient Sepulcher and test playing and skipping The Wake.
+- [ ] **0.10.1** — Check for a single localized Ritual Portal announcement after each successful Stage 2, 3 and 4 charge on the path.
 - [ ] Use `hp_stage2 quagmire` and `hp_stage2 caverns` to test each route through the shrine. Check the chosen destination, ordinary exit and trial rewards. Repeat after an earlier Wake if possible.
 - [ ] Verify free Pages still appear on ordinary maps, Concept Reliquaries only appear on Hallowed maps, and disabling `StageTwoTrial` restores normal placement.
 

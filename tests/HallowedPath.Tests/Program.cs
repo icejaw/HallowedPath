@@ -259,6 +259,17 @@ Check(InOrder(Target("RoR2.EntityStateMachine", "SetState", "EntityStates.Entity
 Check(InOrder(overcharge, teleporterStates + "OverchargingState::portalSpawnCard", "RoR2.DirectorCore::TrySpawnObject",
               "RoR2.SceneExitController::destinationScene", "RoR2.TeleporterInteraction::isOverCharged",
               teleporterStates + "OverchargingState::OverchargingStateChange"), "Trial event runs after vanilla portal setup");
+Check(!InOrder(entry.Methods.Single(m => m.Name == "PortalUnavailable"), "RoR2.Chat::SendBroadcastChat"),
+      "A missing portal leaves the charged teleporter available without a chat prompt");
+const string ritualAnnouncement = "PORTAL_CHAMP_RUSH_SPAWN";
+var charged = entry.Methods.Single(m => m.Name == "OnTeleporterCharged");
+Check(exit?.Any(i => i.Operand as string == ritualAnnouncement) == true &&
+      InOrder(overcharge, "RoR2.Chat::SendBroadcastChat", teleporterStates + "OverchargingState::OverchargingStateChange") &&
+      !InOrder(entry.Methods.Single(m => m.Name == "BindRitualPortal"), "RoR2.Chat::SendBroadcastChat"),
+      "Stage 2 uses the game's existing Ritual Portal announcement");
+Check(charged.Body.Instructions.Any(i => i.Operand as string == ritualAnnouncement) &&
+      InOrder(charged, "HallowedPath.Plugin::BindRitualPortal", "RoR2.Chat::SendBroadcastChat"),
+      "Later Ritual Portals use the game's localized announcement after binding");
 Check(InOrder(Target(teleporterStates + "ChargedState", "OnEnter"), "RoR2.TeleporterInteraction/ChargedState::OnEnter",
               "RoR2.Util::KarmaEventTrigger", teleporterStates + "ChargedState::isConduitCanyon",
               teleporterStates + "ChargedState::sacrificeZonePrefab"), "Conduit branch keeps rewards and bypasses lockout");

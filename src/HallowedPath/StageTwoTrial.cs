@@ -314,33 +314,32 @@ public sealed partial class Plugin
             ritualPortal = spawned.GetComponentInChildren<SceneExitController>(true);
             if (!ritualPortal) NetworkServer.Destroy(spawned);
         }
-        BindRitualPortal(target);
+        // OverchargingState already announces the Stage 2 portal. Only
+        // announce the later portals that we spawn ourselves.
+        if (BindRitualPortal(target))
+            Chat.SendBroadcastChat(new Chat.SimpleChatMessage { baseToken = "PORTAL_CHAMP_RUSH_SPAWN" });
     }
 
-    private void BindRitualPortal(SceneDef target)
+    private bool BindRitualPortal(SceneDef target)
     {
         var run = Run.instance;
         if (!ritualPortal || !target || !run.CanPickStage(target))
         {
             if (ritualPortal) NetworkServer.Destroy(ritualPortal!.gameObject);
             PortalUnavailable();
-            return;
+            return false;
         }
         ritualPortal!.useRunNextStageScene = false;
         ritualPortal.isAlternatePath = false;
         ritualPortal.destinationScene = target;
         ritualPortal.doNotIncrementStageNumber = false;
         if (trace) Logger.LogInfo($"Choice ready. teleporter={SceneName(run.nextStageScene)} ritual={trial.Offer}");
-        Chat.SendBroadcastChat(new Chat.SimpleChatMessage
-        {
-            baseToken = "The teleporter is charged. Take the Ritual Portal to follow the Hallowed path."
-        });
+        return true;
     }
 
     private void PortalUnavailable()
     {
         Logger.LogWarning($"Ritual Portal to {trial.Offer} unavailable. The normal teleporter remains charged.");
-        Chat.SendBroadcastChat(new Chat.SimpleChatMessage { baseToken = "Use the charged teleporter to continue." });
     }
 
     // Guard before Begin registers stage-count modifiers or starts a second preload.

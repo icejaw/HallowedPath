@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.10.0 · The Wake on Stage 3**
+**0.10.1 · The Wake on Stage 3**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -105,7 +105,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.10.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.10.1.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -190,7 +190,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.10.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.10.1 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

@@ -1,3 +1,7 @@
+# 0.10.1
+
+- Removed the custom teleporter instructions. Stage 2 keeps the game's own Ritual Portal announcement, and Stages 3 and 4 now use the same localized message. Portal failures are logged without a chat prompt.
+
 # 0.10.0
 
 - Guaranteed The Wake on Tenebrous Quagmire and Damp Caverns on Stage 3. Starting the event remains optional.
