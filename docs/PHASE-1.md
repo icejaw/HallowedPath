@@ -93,7 +93,7 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [x] Roll the Stage 3 branch once with a separate seeded generator. Preserve the ordinary teleporter destination at each step.
 - [x] Use native Page and book pickups at activation when key items are available. Keep the extra boss's own loot. Suppress Page-driven Lesser Catastrophes throughout the run (0.13.0).
 - [x] Offer a Ritual Portal to the Basilica on either branch, then another from the Basilica to the Threshold. The ordinary exits always leave the path.
-- [ ] Verify the extra boss drops one conventional reward per player and that the trial grants the intended pickups in co-op.
+- [ ] Check the extra boss payout separately from the regular teleporter reward. Its native table rolls a Hallowed item with a possible boss item replacement. Verify the per-player pickups in co-op.
 - [x] Replace Reincarnation with two optional boss shortcuts (0.9.0).
 
 #### Stage 3 playtests (0.10.0)
@@ -180,6 +180,15 @@ original model in place. Other sources of Pages are unchanged.
 
 ### 7. Run the acceptance tests
 
+#### First playtest pass (0.13.0)
+
+- [x] Installed files match the release package in Hallowed Path Test. The installed DLL passed 368 assembly checks and the test runner passed 373 route checks.
+- [ ] From a fresh Stage 1, use `hp_stage2 quagmire`. Activate the shrine without Pages, check the book, Page and boss drops, then take the Ritual Portal. Complete The Wake on Quagmire and take the regular teleporter to an ordinary Stage 4. Confirm the branch ends.
+- [ ] Return to the title screen without restarting the game. Use `hp_stage2 caverns` in a new run and verify the shrine model persists. Take the Ritual Portal, skip The Wake, continue to Basilica and use its regular teleporter to reach Stage 5.
+- [ ] During both runs, check for Pages from Reliquaries, no Ritual Gongs or Lesser Catastrophes, and no Ancient Sepulchers on ordinary stages. Record observations separately from logged destinations and clear counts.
+
+#### Full acceptance matrix
+
 | Test | Expected result |
 |---|---|
 | DLC off, then DLC on with shrine ignored | No route override. Ordinary destinations remain usable. |
@@ -217,6 +226,6 @@ These are investigation points from the locally installed game, Steam build 2724
 
 ## After the route works
 
-Before public release, playtest Hex removal and finish item and event isolation. Playtest The Wake on both Stage 3 maps, implement the Basilica rewards, and verify the reward totals. Keep the optional Mimic changes in a separate task. Leave new cinematics for a future release.
+Before public release, playtest Hex removal and finish item and event isolation. Playtest The Wake on both Stage 3 maps and verify the reward totals. Keep Lurid Basilica’s existing rewards for Phase 1. Its Scavenger already provides a red item. Keep the optional Mimic changes in a separate task. Leave new cinematics for a future release.
 
 **Stop condition** — All four branch and boss combinations reach a correct Stage 5. Ordinary progression works both when ignoring the shrine and when finishing its trial and taking the normal teleporter. Moon and loop choices remain intact. Record traces for each route before changing the loot economy.
