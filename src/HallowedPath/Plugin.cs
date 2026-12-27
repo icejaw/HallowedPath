@@ -16,7 +16,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.4.0";
+    public const string PluginVersion = "0.5.0";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -57,6 +57,11 @@ public sealed partial class Plugin : BaseUnityPlugin
                 "Move the Shrine of Descent to Stage 2 and offer a separate Ritual Portal. Restart to apply.").Value)
             InstallTrial();
 
+        if (instance == this && Config.Bind("Progression", "RemoveHexes", true,
+                "Remove Hexes, replace Hex-only interactions and use Providence for the six Hex skin challenges. Restart to apply.").Value)
+            InstallHexRemoval();
+
+        Run.onRunSetRuleBookGlobal += OnRulesApplied;
         Run.onRunStartGlobal += OnRunStart;
         Run.onRunDestroyGlobal += OnRunEnd;
         TeleporterInteraction.onTeleporterChargedGlobal += OnTeleporterCharged;
@@ -70,8 +75,19 @@ public sealed partial class Plugin : BaseUnityPlugin
         Logger.LogInfo($"{PluginName} {PluginVersion} loaded. Boss exits={instance == this}, tracing={trace}.");
     }
 
+    private void Patch(Type type, string name, string hook, bool postfix = false, bool transpiler = false,
+        Type[]? parameters = null)
+    {
+        var target = AccessTools.DeclaredMethod(type, name, parameters) ?? throw new MissingMethodException(type.Name, name);
+        var method = AccessTools.DeclaredMethod(typeof(Plugin), hook) ?? throw new MissingMethodException(nameof(Plugin), hook);
+        var patch = new HarmonyMethod(method);
+        patches!.Patch(target, prefix: !postfix && !transpiler ? patch : null,
+            postfix: postfix ? patch : null, transpiler: transpiler ? patch : null);
+    }
+
     private void OnDestroy()
     {
+        Run.onRunSetRuleBookGlobal -= OnRulesApplied;
         Run.onRunStartGlobal -= OnRunStart;
         Run.onRunDestroyGlobal -= OnRunEnd;
         TeleporterInteraction.onTeleporterChargedGlobal -= OnTeleporterCharged;
@@ -83,6 +99,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         ChampRushMissionController.onRitualCompletedWithReaperServer -= OnRitualComplete;
         BossDeath.onProvidenceDefeatedServer -= OnProvidenceDefeated;
         ResetTrial();
+        ResetHexRemoval();
         if (instance == this) instance = null;
         ResetRoute();
         patches?.UnpatchSelf();
@@ -110,12 +127,13 @@ public sealed partial class Plugin : BaseUnityPlugin
         trialEnabled = trialInstalled && supported;
         if (!NetworkServer.active) return;
         active = supported;
-        if (trace) Logger.LogInfo($"Run started. seed={run.seed} dlc4={dlc} bossExits={active} stageTwoTrial={trialEnabled}");
+        if (trace) Logger.LogInfo($"Run started. seed={run.seed} dlc4={dlc} bossExits={active} stageTwoTrial={trialEnabled} removeHexes={HexFree}");
     }
 
     private void OnRunEnd(Run run)
     {
         active = false;
+        ResetHexRemoval();
         ResetTrial();
         ResetRoute();
         if (trace && NetworkServer.active) Logger.LogInfo("Run ended.");

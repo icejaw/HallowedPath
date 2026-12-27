@@ -1,3 +1,11 @@
+# 0.5.0
+
+- Removed Hexes from supported runs, including the Anima Harvester's second phase. The Hallowed Shrine and Hex cleanup wave are disabled. The Shrine of Descent remains available.
+- Kept Hallowed drops and free Pages. Dark Alchemy converts Hallowed items into two copies of a green item.
+- Replaced the free Concept Reliquary's Hex roll with a green item, falling back to white if needed.
+- Changed the six ten-Hex skin challenges to defeating Echo of Providence as the matching survivor. Updated English descriptions.
+- Added the RemoveHexes setting. Disable it and restart to restore vanilla Hex behavior.
+
 # 0.4.0
 
 - Moved the Shrine of Descent to Stage 2 and removed its Page prerequisite.

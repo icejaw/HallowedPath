@@ -63,7 +63,26 @@ See the [playtest steps](../README.md#boss-exits-playtest) for the remaining che
 
 ### 3. Connect the entrance and the middle stages
 
-**0.4.0** implements these choices. In-game testing is pending.
+**0.4.0 playtest** — The shrine appeared on Pretender's Precipice. The
+player took all three Ritual Portals. Regular teleporter targets come from
+the host log and still need travel tests.
+
+| Stage cleared | Regular teleporter target | Confirmed Ritual Portal arrival | Clears on arrival |
+|---|---|---|---|
+| Pretender's Precipice | Iron Alluvium | Damp Caverns | 2 |
+| Damp Caverns | Siren's Call | Lurid Basilica | 3 |
+| Lurid Basilica | Sky Meadow | Soulbound Threshold | 4 |
+
+Both exits appeared after the teleporter events in Damp Caverns and Lurid
+Basilica. After defeating the Anima Harvester, the player took the Mortal
+Portal directly to Sky Meadow. The host recorded four clears on arrival,
+matching the saved Stage 5 destination and count. This completes the Damp
+Caverns route through the Harvester without a debug skip.
+
+The player reported two stacks of Hex of Blindness on Sky Meadow. These
+limit normal vision to 50 m, consistent with the dark screenshot. The log
+also recorded an index error during the Harvester's second phase spawn.
+It occurred in the game's monster cleanup loop and did not block the exit.
 
 - [x] Track the trial and accepted exits per run. Only the chosen Ritual Portal carries progression to the next stage.
 - [x] Exclude the three Hallowed stages from ordinary rolls and Bazaar Seer offers. Preserve a custom pool if filtering would leave it empty.
@@ -75,7 +94,24 @@ See the [playtest steps](../README.md#boss-exits-playtest) for the remaining che
 - [ ] Verify the extra boss drops one conventional reward per player and that the trial grants the intended pickups in co-op.
 - [ ] Address alternate early boss access through Reincarnation separately.
 
-### 4. Run the acceptance tests
+### 4. Remove Hexes
+
+**0.5.0 status** — Implemented for normal-order Classic and Eclipse with
+Hallowed Concepts. The run's item mask excludes the Hex tier before loot
+tables are built. Direct inventory grants and the Harvester's phase two
+Hex attack are blocked. Hallowed items, Pages and the Shrine of Descent
+remain available. The free Concept Reliquary uses greens with a white
+fallback. This provisional reward still needs a balance check.
+
+Pending in-game checks on a fresh run with `removeHexes=True` in the host log
+
+- [ ] Use `hp_threshold`. Let phase two play out. Check for zero Hexes, normal Hallowed drops, no Hallowed Shrine and normal vision on Stage 5 after taking the Mortal Portal.
+- [ ] Play the Stage 2 trial with Pages. Check both exits, no Hex cleanup wave or Hallowed Shrine, and a usable free Concept Reliquary wherever one spawns.
+- [ ] Use Dark Alchemy on a Hallowed item and a yellow item. Each should yield two copies of one green item.
+- [ ] Defeat Echo of Providence with an eligible survivor. Check only that survivor's skin unlocks. A normal win without Providence should leave the challenge locked. Repeat with a second player.
+- [ ] Restart with `RemoveHexes` disabled. Verify vanilla Hexes and skin conditions while retaining the route.
+
+### 5. Run the acceptance tests
 
 | Test | Expected result |
 |---|---|
@@ -110,10 +146,10 @@ These are investigation points from the locally installed game, Steam build 2724
 | `ChampRushMissionController.CompleteReaperFight` | Preserves completion events and the normal exit. Avoid calling this a second time to force the door. |
 | `ChampRushOrbController.OpenPortal(true)` and `ChampRushDoorState` | Existing path for the moving orb, explosion, collision removal and portal activation. Verify its timing in the live scene. |
 | `ProvidenceBossEncounter.EncounterFinished.OnEnter` | Rewards, exit, completion flag and cleanup share a method. Change only the exit behavior. |
-| `BossDeath.onProvidenceDefeatedServer` | Preserve this event for the planned survivor skin unlock changes. |
+| `BossDeath.onProvidenceDefeatedServer` | The server event records the kill. The replicated BossDeath state checks the local survivor challenge on each peer. |
 
 ## After the route works
 
-Before public release, finish Hex removal, item and event isolation, Dark Alchemy's two-green conversion, and the Providence-based skin unlocks. Guarantee The Wake on both Stage 3 maps, implement the Basilica rewards, and verify the reward totals. Keep the optional Mimic changes in a separate task. Leave the Three Gongs and new cinematics for a future release.
+Before public release, playtest Hex removal and finish item and event isolation. Guarantee The Wake on both Stage 3 maps, implement the Basilica rewards, and verify the reward totals. Keep the optional Mimic changes in a separate task. Leave the Three Gongs and new cinematics for a future release.
 
 **Stop condition** — All four branch and boss combinations reach a correct Stage 5. Ordinary progression works both when ignoring the shrine and when finishing its trial and taking the normal teleporter. Moon and loop choices remain intact. Record traces for each route before changing the loot economy.

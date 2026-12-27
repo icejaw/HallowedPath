@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.4.0 · Optional Ritual Portals**
+**0.5.0 · Hex removal**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -28,6 +28,22 @@ The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
 
+## Hex removal
+
+With `RemoveHexes` enabled (the default), Hexes are disabled throughout
+the run, even if you skip the shrine. The Harvester keeps its Hallowed
+item drops. The Hallowed Shrines that spend Hexes no longer appear after
+teleporters or the Harvester. The Shrine of Descent and free Pages remain.
+
+- Dark Alchemy treats a Hallowed item like a yellow item and produces
+  two copies of a random green.
+- A free Concept Reliquary rolls a green item. If no eligible green is
+  available, it tries a white item.
+- For MUL-T, Mercenary, Loader, Railgunner, Void Fiend and False Son,
+  defeat Echo of Providence as the corresponding survivor to earn the
+  former ten-Hex skin. You can leave through the Mortal Portal afterward.
+  Only the English challenge and Reliquary descriptions have been updated.
+
 See [the Phase 1 plan](docs/PHASE-1.md) for the full planned route.
 
 ## Build locally
@@ -47,7 +63,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.4.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.5.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -84,7 +100,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.4.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.5.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 
@@ -111,7 +127,8 @@ all peers during multiplayer testing.
 Each peer reads `BepInEx/config/com.icejaw.hallowedpath.cfg` on startup.
 Set `Progression.StageTwoTrial` to false to restore vanilla shrine placement
 and stage pools while keeping the Stage 4 boss exit changes. Set
-`Progression.BossExits` to false to disable both features. Restart after edits.
+`Progression.RemoveHexes` to false to restore vanilla Hexes and challenges.
+`Progression.BossExits` is the master switch for all three. Restart after edits.
 `Diagnostics.TraceProgression` controls logging independently.
 
 ## Implementation

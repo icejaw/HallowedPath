@@ -25,14 +25,6 @@ public sealed partial class Plugin
         // Every hook is inert unless the entire set installs and the run is supported.
         try
         {
-            void Patch(Type type, string name, string hook, bool postfix = false, bool transpiler = false)
-            {
-                var target = AccessTools.DeclaredMethod(type, name) ?? throw new MissingMethodException(type.Name, name);
-                var patch = new HarmonyMethod(AccessTools.DeclaredMethod(typeof(Plugin), hook));
-                patches!.Patch(target, prefix: !postfix && !transpiler ? patch : null,
-                    postfix: postfix ? patch : null, transpiler: transpiler ? patch : null);
-            }
-
             Patch(typeof(TrialCharged), nameof(TrialCharged.OnEnter), nameof(KeepChargedTeleporter), transpiler: true);
             Patch(typeof(DLC4CatastropheProvider), nameof(DLC4CatastropheProvider.TrySpawnShrineCatastrophe), nameof(PlaceShrine));
             Patch(typeof(ShrineCatastropheBehavior), nameof(ShrineCatastropheBehavior.ActivateMajorCatastrophe),

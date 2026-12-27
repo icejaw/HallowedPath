@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.4.0 · Optional Ritual Portals**
+**0.5.0 · Hex removal**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -26,6 +26,22 @@ The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
 
+## Hex removal
+
+With `RemoveHexes` enabled (the default), Hexes are disabled throughout
+the run, even if you skip the shrine. The Harvester keeps its Hallowed
+item drops. The Hallowed Shrines that spend Hexes no longer appear after
+teleporters or the Harvester. The Shrine of Descent and free Pages remain.
+
+- Dark Alchemy treats a Hallowed item like a yellow item and produces
+  two copies of a random green.
+- A free Concept Reliquary rolls a green item. If no eligible green is
+  available, it tries a white item.
+- For MUL-T, Mercenary, Loader, Railgunner, Void Fiend and False Son,
+  defeat Echo of Providence as the corresponding survivor to earn the
+  former ten-Hex skin. You can leave through the Mortal Portal afterward.
+  Only the English challenge and Reliquary descriptions have been updated.
+
 ## Skip to Soulbound Threshold
 
 Start a fresh solo or hosted Classic or Eclipse run with normal stage order,
@@ -50,6 +66,7 @@ Use an isolated BepInExPack profile with Hallowed Concepts enabled in
 standard-order Classic or Eclipse. For co-op testing, use matching builds
 on all peers. Read the host's `BepInEx/LogOutput.log` for route events.
 Change `BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to apply.
-`StageTwoTrial` controls the shrine, portals and stage pools. `BossExits`
+`StageTwoTrial` controls the shrine, portals and stage pools.
+Set `RemoveHexes` to false to restore vanilla Hexes and challenges. `BossExits`
 is the master progression switch. `TraceProgression` controls host logging.
-All three default to enabled. Use matching settings on all peers.
+All settings default to enabled. Use matching settings on all peers.

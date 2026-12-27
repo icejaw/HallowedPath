@@ -78,6 +78,63 @@ static bool InOrder(MethodDefinition? method, params string[] references)
     return false;
 }
 
+// Hex removal has to run after the item mask is populated and before drop tables are built.
+Check(InOrder(Target("RoR2.Run", "Start"), "RoR2.Run::OnRuleBookUpdated", "RoR2.Run::BuildDropTable",
+        "RoR2.Run::onRunStartGlobal") &&
+      InOrder(Target("RoR2.Run", "OnRuleBookUpdated", "RoR2.NetworkRuleBook"),
+        "RoR2.RuleBook::GenerateItemMask", "RoR2.Run::onRunSetRuleBookGlobal") &&
+      InOrder(Target("RoR2.Run", "BuildDropTable"), "RoR2.ItemMask::Contains", "RoR2.ItemCatalog::GetItemDef",
+        "RoR2.ItemDef::get_tier"), "Run item filtering precedes tier selection");
+Check(InOrder(entry.Methods.Single(m => m.Name == "OnRulesApplied"), "HallowedPath.Plugin::SupportedRun",
+      "HallowedPath.Plugin::IsHex", "RoR2.ItemMask::Remove"), "Restrict item filtering to supported runs and Hexes");
+foreach (var method in new[] { "GiveItemPermanent", "GiveItemRented", "GiveItemTemp", "GiveItemChanneled" })
+{
+    var give = Target("RoR2.Inventory", method, "RoR2.ItemIndex", method == "GiveItemTemp" ? "System.Single" : "System.Int32");
+    Check(give?.Parameters[0].Name == "itemIndex", $"Harmony inventory argument for {method}");
+}
+const string rush = "RoR2.ChampRushMissionController";
+Check(InOrder(Target(rush, "TryGiveHexes", "RoR2.CharacterBody"), rush + "::HexItemCoroutine") &&
+      InOrder(Target("EntityStates.Reaper.DeathState", "DropCursedItems"), "RoR2.PickupDropTable::GeneratePickup",
+        "RoR2.PickupDropletController::CreatePickupDroplet"), "Separate Harvester Hex and Hallowed grants");
+const string progression = "RoR2.DLC4ProgressionController";
+Check(InOrder(Target(rush, "SpawnCauldrons"), rush + "::cauldronSpawnCard") &&
+      InOrder(Target(progression, "HandleTeleporterCompleted", "RoR2.TeleporterInteraction"),
+        progression + "::hallowCauldronSpawner") &&
+      InOrder(Target(progression, "HandleTeleporterBeginCharging", "RoR2.TeleporterInteraction"),
+        progression + "::ShouldSpawnPickupWave", "RoR2.PickupCleaner::CleanupPickupsServer"), "Hex shrine and cleanup hooks");
+const string basic = "RoR2.BasicPickupDropTable";
+Check(InOrder(Target(basic, "GenerateWeightedSelection", "RoR2.Run"), basic + "::hexWeight") &&
+      game.GetType(basic).Fields.Any(f => f.Name == "selector" &&
+        f.FieldType.FullName == "WeightedSelection`1<RoR2.UniquePickup>"), "Concept Reliquary selection hook");
+
+const string book = "RoR2.Items.CursedBookBodyBehavior";
+foreach (var (method, reads) in new[] {
+    (Target(book, "CanUpgradePickup", "RoR2.GenericPickupController"), 2),
+    (Target(book, "GetUpgradePickupTier", "RoR2.GenericPickupController", "RoR2.ItemTierDef&"), 1),
+    (Target(book, "AttemptUpgrade", "RoR2.UniquePickup", "RoR2.UniquePickup&"), 2) })
+{
+    Check(method?.Body.Instructions.Count(i => i.OpCode == OpCodes.Ldfld && i.Operand is FieldReference f &&
+        f.Name == "previousTier" && f.DeclaringType.FullName == "RoR2.ItemTierDef") == reads,
+        $"Dark Alchemy tier reads in {method?.Name}");
+}
+const string spell = "EntityStates.CursedBook.Spells.UpgradeItem";
+Check(InOrder(Target(spell, "OnEnter"), book + "::CanUpgradePickup", book + "::GetUpgradePickupTier",
+      book + "::AttemptUpgrade", "RoR2.GenericPickupController::set_pickup",
+      "RoR2.GenericPickupController::CreatePickup", spell + "::extraCopies"), "Dark Alchemy uses native extra copies");
+
+const string challenge = "RoR2.Achievements.BasePerSurvivorClearGameHexesAchievement";
+Check(game.Types.Count(t => t.BaseType?.FullName == challenge) == 6, "Six survivor Hex challenges");
+Target(challenge, "OnBodyRequirementMet");
+Target(challenge, "OnBodyRequirementBroken");
+Target(challenge, "OnClientGameOverGlobal", "RoR2.Run", "RoR2.RunReport");
+const string bossDeath = "EntityStates.Missions.ProvidenceBossEncounter.BossDeath";
+Check(InOrder(Target(bossDeath, "OnEnter"), bossDeath + "::onProvidenceDefeatedServer") &&
+      InOrder(entry.Methods.Single(m => m.Name == "CompleteHexChallenges"), "HallowedPath.Plugin::get_HexFree",
+        "RoR2.SceneCatalog::GetSceneDefForCurrentScene", "RoR2.Achievements.BaseAchievement::Grant"),
+      "Challenge completion on Providence defeat in a supported run");
+Check(Target("RoR2.Language", "GetLocalizedStringByToken", "System.String")?.Parameters[0].Name == "token",
+      "Harmony language argument");
+
 const string provider = "RoR2.DLC4CatastropheProvider";
 const string teleporterStates = "EntityStates.TeleporterCatastrophe.DLC4.Teleporter.";
 Check(InOrder(Target("RoR2.DLC4ProgressionController", "TrySpawnShrineCatastrophe", "RoR2.SceneDirector"),
