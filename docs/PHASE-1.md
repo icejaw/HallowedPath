@@ -120,7 +120,9 @@ size on the original Shrine of Descent. The shrine retains its collider,
 symbol and activation sequence. A missing visual asset leaves the
 original model in place. Other sources of Pages are unchanged.
 
-- [ ] Visit Stage 2 normally. Check the log for `Shrine of Descent using Compulsion model at 150%`. Check ground contact, symbol clearance, highlight and ping on a host and client.
+- [x] Add [the Stage 2 shortcut](../README.md#skip-to-stage-2) for testing normal shrine placement (0.7.0).
+- [ ] Run `hp_stage2` as host from a fresh Stage 1 with the teleporter idle. Verify one stage clear, a single shrine and no free test build. Compare with an ordinary Stage 2 arrival.
+- [ ] Check the log for `Shrine of Descent using Compulsion model at 150%`. Check ground contact, symbol clearance, highlight and ping on a host and client.
 - [ ] Use the shrine once. Verify the symbol disappears, the usual rewards appear and the trial offers both exits. Check that no Compulsion quest starts.
 - [ ] Check normal and Hallowed stages for stray Compulsion spawns. Verify free Pages remain obtainable.
 - [ ] Restart with `StageTwoTrial` disabled and verify the vanilla model and Compulsion spawns return.

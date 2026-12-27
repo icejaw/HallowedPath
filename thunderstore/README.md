@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.6.0 · Shrine of Descent**
+**0.7.0 · Stage 2 test command**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -52,12 +52,24 @@ teleporters or the Harvester. The Shrine of Descent and free Pages remain.
   former ten-Hex skin. You can leave through the Mortal Portal afterward.
   Only the English challenge and Reliquary descriptions have been updated.
 
-## Skip to Soulbound Threshold
+## Host test commands
 
 Start a fresh solo or hosted Classic or Eclipse run with normal stage order,
 Hallowed Concepts and `BossExits` enabled. Wait for everyone to spawn on
 Stage 1. Before activating the teleporter, open the console with **Left Ctrl +
 Left Alt + backtick** and enter one command as host.
+
+### Skip to Stage 2
+
+With `StageTwoTrial` enabled, enter `hp_stage2` to travel to the Stage 2
+map already chosen by the teleporter. The game counts one stage clear
+and places the Shrine of Descent as usual. This command grants no gear
+or Pages and makes no changes to your level or timer.
+
+Look for the enlarged bound stone, the Descent symbol and the standard
+interaction highlight. Activate the shrine to test its rewards and trial.
+
+### Skip to Soulbound Threshold
 
 | Command | Stage 5 return from either boss |
 | --- | --- |

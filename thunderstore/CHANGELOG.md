@@ -1,3 +1,8 @@
+# 0.7.0
+
+- Added the host command `hp_stage2` to test the Shrine of Descent on the Stage 2 map already selected by the game.
+- Use it from a fresh Stage 1 before starting the teleporter. The command preserves the run's normal shrine placement, inventory, timer and team level.
+
 # 0.6.0
 
 - The Stage 2 Shrine of Descent now uses the Shrine of Compulsion model at 150% size. Its original symbol sits higher, and both the stone and arms use the standard interaction highlight.

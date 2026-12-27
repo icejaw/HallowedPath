@@ -1,0 +1,161 @@
+using System.Collections.Generic;
+using RoR2;
+using UnityEngine;
+using UnityEngine.Networking;
+using Items = RoR2.RoR2Content.Items;
+
+[assembly: HG.Reflection.SearchableAttribute.OptIn]
+
+namespace HallowedPath;
+
+internal static class DebugCommands
+{
+    private const string ThresholdUsage = "hp_threshold [meadow|hatchery] — host only, from a fresh Stage 1. " +
+                                          "Give all players a test build and enter Soulbound Threshold.";
+
+    private const string StageTwoUsage = "hp_stage2 — host only, from a fresh Stage 1. " +
+                                         "Enter the normal Stage 2 to test the Shrine of Descent.";
+
+    // Local commands only. Never forward a client's request to the host.
+    [ConCommand(commandName = "hp_stage2", flags = ConVarFlags.None, helpText = StageTwoUsage)]
+    private static void SkipToStageTwo(ConCommandArgs args)
+    {
+        if (args.Count != 0)
+        {
+            Debug.Log(StageTwoUsage);
+            return;
+        }
+        if (!CanSkip(args, "hp_stage2", out var run, out var stage, out _)) return;
+        if (!Plugin.HostTrial)
+        {
+            Debug.Log("Enable StageTwoTrial and restart before using hp_stage2.");
+            return;
+        }
+
+        // The Stage 1 teleporter already rolled this destination. Let the game
+        // count its departure and populate Stage 2, including normal shrine placement.
+        var next = run.nextStageScene;
+        if (!next || next.sceneType != SceneType.Stage || next.stageOrder != 2 ||
+            next.preventStageAdvanceCounter || !run.CanPickStage(next))
+        {
+            Debug.Log("No eligible Stage 2 destination is ready. Wait for Stage 1 to finish loading.");
+            return;
+        }
+
+        stage.BeginAdvanceStage(next);
+        Debug.Log($"HallowedPath test: entering Stage 2, scene={next.cachedName}.");
+    }
+
+    [ConCommand(commandName = "hp_threshold", flags = ConVarFlags.None, helpText = ThresholdUsage)]
+    private static void SkipToThreshold(ConCommandArgs args)
+    {
+        if (!CanSkip(args, "hp_threshold", out var run, out var stage, out var inventories)) return;
+        var destination = args.Count switch
+        {
+            0 => BossRoute.Meadow,
+            1 => args.GetArgString(0).ToLowerInvariant() switch
+            {
+                "meadow" => BossRoute.Meadow,
+                "hatchery" => BossRoute.Hatchery,
+                _ => null
+            },
+            _ => null
+        };
+        if (destination == null)
+        {
+            Debug.Log(ThresholdUsage);
+            return;
+        }
+
+        var threshold = SceneCatalog.GetSceneDefFromSceneName(BossRoute.Threshold);
+        var next = SceneCatalog.GetSceneDefFromSceneName(destination);
+        if (!threshold || !run.CanPickStage(threshold) || !next || !run.CanPickStage(next))
+        {
+            Debug.Log("The requested scenes are unavailable. Helminth Hatchery requires Seekers of the Storm.");
+            return;
+        }
+
+        // AdvanceStage counts the departure from Stage 1 as the fourth clear.
+        // The hidden realm has no teleporter to reroll the saved Stage 5 scene.
+        run.NetworkstageClearCount = 3;
+        run.nextStageScene = next;
+        run.SetRunStopwatch(25 * 60);
+        TeamManager.instance.SetTeamLevel(TeamIndex.Player, 16);
+        foreach (var inventory in inventories) GiveBuild(inventory);
+        stage.BeginAdvanceStage(threshold);
+        Debug.Log($"HallowedPath test: entering Soulbound Threshold, return={destination}, players={inventories.Count}.");
+    }
+
+    private static bool CanSkip(ConCommandArgs args, string command, out Run run, out Stage stage,
+        out List<Inventory> inventories)
+    {
+        run = Run.instance;
+        stage = Stage.instance;
+        inventories = new List<Inventory>();
+        if (!NetworkServer.active || (args.sender && args.sender.localUser == null))
+        {
+            Debug.Log($"Only the local host can run {command}.");
+            return false;
+        }
+
+        if (!Plugin.BossExitsActive || !run || !TeamManager.instance || run.isGameOverServer)
+        {
+            Debug.Log("Start a normal-order Classic or Eclipse run with Hallowed Concepts and BossExits enabled.");
+            return false;
+        }
+        if (!stage || !stage.sceneDef || stage.sceneDef.sceneType != SceneType.Stage ||
+            stage.sceneDef.stageOrder != 1 || stage.sceneDef.preventStageAdvanceCounter ||
+            run.stageClearCount != 0 || stage.completed || !stage.stageAdvanceTime.isPositiveInfinity ||
+            SceneExitController.isRunning || !TeleporterInteraction.instance || !TeleporterInteraction.instance.isIdle)
+        {
+            Debug.Log($"Use {command} on Stage 1 before starting the teleporter or leaving the stage.");
+            return false;
+        }
+
+        foreach (var player in PlayerCharacterMasterController.instances)
+        {
+            if (!player || !player.isConnected) continue;
+            var master = player.master;
+            if (!master || !master.inventory || !master.GetBody())
+            {
+                Debug.Log($"Wait for all players to spawn before running {command}.");
+                return false;
+            }
+            inventories.Add(master.inventory);
+        }
+        if (inventories.Count == 0)
+        {
+            Debug.Log($"Wait for a player to spawn before running {command}.");
+            return false;
+        }
+        return true;
+    }
+
+    private static void GiveBuild(Inventory inventory)
+    {
+        void Give(ItemDef item, int count = 1) => inventory.GiveItemPermanent(item, count);
+
+        // 25 common, 10 uncommon, 1 legendary. Keep equipment and survivor-specific items.
+        Give(Items.Syringe, 3);
+        Give(Items.CritGlasses, 4);
+        Give(Items.Hoof, 3);
+        Give(Items.SprintBonus, 2);
+        Give(Items.Bear, 2);
+        Give(Items.ArmorPlate, 2);
+        Give(Items.Medkit, 2);
+        Give(Items.Crowbar, 2);
+        Give(Items.StickyBomb, 3);
+        Give(Items.NearbyDamageBonus, 2);
+
+        Give(Items.Feather);
+        Give(Items.Missile, 2);
+        Give(Items.ChainLightning);
+        Give(Items.HealOnCrit, 2);
+        Give(Items.FireRing);
+        Give(Items.IceRing);
+        Give(Items.SprintArmor);
+        Give(Items.ExplodeOnDeath);
+
+        Give(Items.AlienHead);
+    }
+}

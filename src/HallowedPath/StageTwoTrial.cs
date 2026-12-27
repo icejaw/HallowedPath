@@ -77,7 +77,7 @@ public sealed partial class Plugin
                scene.stageOrder == 2 && !scene.preventStageAdvanceCounter;
     }
 
-    private static bool HostTrial => NetworkServer.active && instance is { active: true, trialEnabled: true };
+    internal static bool HostTrial => NetworkServer.active && instance is { active: true, trialEnabled: true };
 
     private static bool PlaceShrine(DLC4CatastropheProvider __instance, SceneDirector director, Xoroshiro128Plus rng)
     {

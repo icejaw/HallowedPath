@@ -220,20 +220,37 @@ Check(InOrder(Target("RoR2.SceneExitController", "ModifyAdvanceStage", "RoR2.Run
 var spawn = Target("RoR2.SpawnCard", "DoSpawn", "UnityEngine.Vector3", "UnityEngine.Quaternion", "RoR2.DirectorSpawnRequest");
 Check(InOrder(spawn, "RoR2.SpawnCard::Spawn", "RoR2.SpawnCard::onSpawnedServerGlobal"),
       "Spawn hook receives the created portal");
-// Only the explicit host command may simulate a Stage 4 departure.
-var command = plugin.GetType("HallowedPath.ThresholdCommand")?.Methods.SingleOrDefault(m => m.Name == "Skip");
-var registration = command?.CustomAttributes.SingleOrDefault(a => a.AttributeType.FullName == "RoR2.ConCommandAttribute");
+// Both shortcuts use native stage travel. Only the Threshold shortcut simulates a build.
+const string commands = "HallowedPath.DebugCommands";
 Check(plugin.Assembly.CustomAttributes.Any(a => a.AttributeType.FullName == "HG.Reflection.SearchableAttribute/OptInAttribute"),
       "Native console scans this assembly");
-Check(command is { IsStatic: true, ReturnType.FullName: "System.Void", Parameters.Count: 1 } &&
-      command.Parameters[0].ParameterType.FullName == "RoR2.ConCommandArgs" &&
-      registration?.Fields.Any(f => f.Name == "commandName" && f.Argument.Value as string == "hp_threshold") == true &&
-      registration.Fields.Any(f => f.Name == "flags" && Convert.ToInt32(f.Argument.Value) == 0),
-      "Local hp_threshold console command");
-Check(InOrder(command, "UnityEngine.Networking.NetworkServer::get_active", "HallowedPath.Plugin::get_BossExitsActive",
-              "RoR2.Run::CanPickStage", "RoR2.Run::set_NetworkstageClearCount", "RoR2.Run::nextStageScene",
-              "RoR2.Run::SetRunStopwatch", "RoR2.TeamManager::SetTeamLevel", "HallowedPath.ThresholdCommand::GiveBuild",
-              "RoR2.Stage::BeginAdvanceStage"), "Host and destination checks precede test setup and travel");
+MethodDefinition? LocalCommand(string method, string name)
+{
+    var command = plugin.GetType(commands)?.Methods.SingleOrDefault(m => m.Name == method);
+    var registration = command?.CustomAttributes.SingleOrDefault(a => a.AttributeType.FullName == "RoR2.ConCommandAttribute");
+    Check(command is { IsStatic: true, ReturnType.FullName: "System.Void", Parameters.Count: 1 } &&
+          command.Parameters[0].ParameterType.FullName == "RoR2.ConCommandArgs" &&
+          registration?.Fields.Any(f => f.Name == "commandName" && f.Argument.Value as string == name) == true &&
+          registration.Fields.Any(f => f.Name == "flags" && Convert.ToInt32(f.Argument.Value) == 0),
+          $"Local {name} console command");
+    return command;
+}
+var thresholdCommand = LocalCommand("SkipToThreshold", "hp_threshold");
+var stageTwoCommand = LocalCommand("SkipToStageTwo", "hp_stage2");
+Check(InOrder(plugin.GetType(commands)?.Methods.SingleOrDefault(m => m.Name == "CanSkip"),
+              "UnityEngine.Networking.NetworkServer::get_active", "HallowedPath.Plugin::get_BossExitsActive",
+              "RoR2.SceneDef::stageOrder", "RoR2.Run::stageClearCount", "RoR2.TeleporterInteraction::get_isIdle",
+              "RoR2.CharacterMaster::GetBody"), "Shared host, fresh run, idle teleporter and player readiness checks");
+Check(InOrder(thresholdCommand, commands + "::CanSkip", "RoR2.Run::CanPickStage", "RoR2.Run::set_NetworkstageClearCount",
+              "RoR2.Run::nextStageScene", "RoR2.Run::SetRunStopwatch", "RoR2.TeamManager::SetTeamLevel",
+              commands + "::GiveBuild", "RoR2.Stage::BeginAdvanceStage"), "Threshold test setup precedes travel");
+Check(InOrder(Target("RoR2.TeleporterInteraction", "Start"), "RoR2.Run::PickNextStageSceneFromCurrentSceneDestinations") &&
+      InOrder(stageTwoCommand, commands + "::CanSkip", "HallowedPath.Plugin::get_HostTrial", "RoR2.Run::nextStageScene",
+              "RoR2.SceneDef::stageOrder", "RoR2.SceneDef::preventStageAdvanceCounter", "RoR2.Run::CanPickStage",
+              "RoR2.Stage::BeginAdvanceStage"), "Stage 2 uses the teleporter's eligible destination");
+Check(stageTwoCommand?.Body.Instructions.All(i => i.OpCode != OpCodes.Stfld &&
+      i.Operand is not MethodReference { Name: "GiveBuild" or "PickNextStageScene" or "TrySpawnShrineCatastrophe" }) == true,
+      "Stage 2 shortcut leaves destination, gear and shrine placement to the run");
 Check(InOrder(Target("RoR2.Stage", "BeginAdvanceStage", "RoR2.SceneDef"), "RoR2.Stage::nextStage") &&
       InOrder(Target("RoR2.Stage", "Update"), "RoR2.Stage::nextStage", "RoR2.Run::AdvanceStage") &&
       InOrder(Target("RoR2.Run", "AdvanceStage", "RoR2.SceneDef"), "RoR2.Stage::CompleteServer",
@@ -244,8 +261,10 @@ var gameCalls = plugin.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBod
         .Select(i => (Caller: m, Name: ((MethodReference)i.Operand).Name))).ToArray();
 Check(!gameCalls.Any(c => c.Name is "CompleteReaperFight" or "AdvanceStage"),
       "Never repeat fight completion or bypass Stage travel");
-Check(gameCalls.Where(c => c.Name is "BeginAdvanceStage" or "set_NetworkstageClearCount" or "SetTeamLevel" or "SetRunStopwatch")
-               .All(c => c.Caller == command), "Only hp_threshold can skip stages or set run progress");
+Check(gameCalls.Where(c => c.Name == "BeginAdvanceStage").All(c => c.Caller == thresholdCommand || c.Caller == stageTwoCommand),
+      "Only debug commands can skip stages");
+Check(gameCalls.Where(c => c.Name is "set_NetworkstageClearCount" or "SetTeamLevel" or "SetRunStopwatch")
+               .All(c => c.Caller == thresholdCommand), "Only hp_threshold can set run progress");
 foreach (var member in plugin.GetMemberReferences().Where(m => m.DeclaringType.Scope.Name == "RoR2"))
 {
     Check(member switch
