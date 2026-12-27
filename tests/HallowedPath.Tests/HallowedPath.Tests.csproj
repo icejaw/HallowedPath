@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.4" />
+    <ProjectReference Include="../../src/HallowedPath/HallowedPath.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="Verify" DependsOnTargets="Build">
+    <Exec Command="dotnet &quot;$(TargetPath)&quot; &quot;$(GameManagedDir)&quot; &quot;$(MSBuildThisFileDirectory)../../src/HallowedPath/bin/$(Configuration)/netstandard2.1/HallowedPath.dll&quot;" />
+  </Target>
+</Project>

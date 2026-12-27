@@ -1,0 +1,7 @@
+{
+  "name": "HallowedPath",
+  "version_number": "0.1.0",
+  "website_url": "",
+  "description": "Development build for the optional Hallowed Concepts route. Logs stage transitions, Soul-binding Trials and boss completions on the host. Gameplay is unchanged.",
+  "dependencies": ["bbepis-BepInExPack-5.4.2122"]
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="sky" cy=".36" r=".74"><stop stop-color="#3a2357"/><stop offset="1" stop-color="#0c0b20"/></radialGradient>
+    <linearGradient id="gate" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff4c7"/><stop offset=".46" stop-color="#e49b7d"/><stop offset="1" stop-color="#933a75"/></linearGradient>
+    <linearGradient id="road" x1="0" x2="0" y1="1" y2="0"><stop stop-color="#904477"/><stop offset="1" stop-color="#ffdfab"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h256v256H0z"/>
+  <circle cx="128" cy="111" r="91" stroke="#a36172" stroke-width="2" fill="none"/>
+  <circle cx="128" cy="111" r="77" fill="#201432" stroke="#efab83" stroke-width="3"/>
+  <path fill="#ffdea4" d="M128 8l7 14-7 14-7-14zm-105 93 4 10 10 4-10 4-4 10-4-10-10-4 10-4zm210 0 4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+  <path fill="url(#gate)" d="M59 187v-66q1-45 69-76 68 31 69 76v66h-21v-66q-1-32-48-57-47 25-48 57v66z"/>
+  <path fill="#b66477" d="M89 178v-55q0-25 39-48 39 23 39 48v55h-8v-55q0-19-31-38-31 19-31 38v55z"/>
+  <path fill="#fff3c7" d="M128 94l7 24 16 8-16 6-7 29-7-29-16-6 16-8z"/>
+  <path fill="#110e24" d="M0 151l40 36 5-47 21 36 28 4 34-6 34 6 28-4 21-36 5 47 40-36v105H0z"/>
+  <path fill="url(#road)" d="M117 173h22l8 8h-38zm-16 14h54l13 12H88zm-22 20h98l19 17H60zm-31 28h160l23 21H25z"/>
+</svg>
