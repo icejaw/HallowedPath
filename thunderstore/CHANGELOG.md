@@ -1,3 +1,7 @@
+# 0.12.0
+
+- Removed Ritual Gongs and their bases from all stages, including the Bazaar Between Time, with `StageTwoTrial` enabled.
+
 # 0.11.0
 
 - Concept Reliquaries now drop random N'Tormat Pages with Hex removal enabled. The director skips them if the book is disabled or the Page pool is empty.

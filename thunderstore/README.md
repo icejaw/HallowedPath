@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.11.0 · Concept Reliquaries**
+**0.12.0 · Ritual Gong removal**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -25,6 +25,12 @@ Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
+
+## Ritual Gongs
+
+With `StageTwoTrial` enabled, Ritual Gongs and their bases no longer appear
+on any stage, including the Bazaar Between Time. This removes the gong
+entrance to the Winnowings. The Wake and Ritual Portals still work as before.
 
 ## The Wake and Concept Reliquaries
 
@@ -159,7 +165,7 @@ Use an isolated BepInExPack profile with Hallowed Concepts enabled in
 standard-order Classic or Eclipse. For co-op testing, use matching builds
 on all peers. Read the host's `BepInEx/LogOutput.log` for route events.
 Change `BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to apply.
-`StageTwoTrial` controls the shrine changes, trial portals, stage pools,
+`StageTwoTrial` controls the shrine changes, Ritual Gong removal, trial portals, stage pools,
 Stage 3 Wake guarantee and Concept Reliquary placement.
 Set `BossShortcuts` to false to restore Reincarnation and disable both shortcuts.
 Set `RemoveHexes` to false to restore vanilla Hexes and challenges. `BossExits`

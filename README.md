@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.11.0 · Concept Reliquaries**
+**0.12.0 · Ritual Gong removal**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -27,6 +27,12 @@ Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
 that the Basilica teleporter offered. No sacrifice or complete book is
 required. The Primordial Teleporter still offers the moon or a loop.
+
+## Ritual Gongs
+
+With `StageTwoTrial` enabled, Ritual Gongs and their bases no longer appear
+on any stage, including the Bazaar Between Time. This removes the gong
+entrance to the Winnowings. The Wake and Ritual Portals still work as before.
 
 ## The Wake and Concept Reliquaries
 
@@ -108,7 +114,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.11.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.12.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -193,7 +199,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.11.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.12.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 
@@ -224,7 +230,7 @@ all peers during multiplayer testing.
 
 Each peer reads `BepInEx/config/com.icejaw.hallowedpath.cfg` on startup.
 Set `Progression.StageTwoTrial` to false to restore vanilla shrine models,
-Compulsion spawns, shrine placement, stage pools, Wake chances and
+Compulsion spawns, Ritual Gongs, shrine placement, stage pools, Wake chances and
 Concept Reliquary placement while keeping the Stage 4 boss exit changes. Set
 `Progression.RemoveHexes` to false to restore vanilla Hexes and challenges.
 Set `Progression.BossShortcuts` to false to restore Reincarnation and

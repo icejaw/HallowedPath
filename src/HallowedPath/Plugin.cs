@@ -16,7 +16,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.11.0";
+    public const string PluginVersion = "0.12.0";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -54,7 +54,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         }
 
         if (instance == this && Config.Bind("Progression", "StageTwoTrial", true,
-                "Enable the Stage 2 trial and optional route, retire Compulsion, guarantee The Wake on both branches and make Concept Reliquaries rarer outside Hallowed Concepts stages. Restart to apply.").Value)
+                "Enable the Stage 2 trial and optional route, retire Compulsion and Ritual Gongs, guarantee The Wake on both branches and make Concept Reliquaries rarer outside Hallowed Concepts stages. Restart to apply.").Value)
             InstallTrial();
 
         if (instance == this && Config.Bind("Progression", "RemoveHexes", true,

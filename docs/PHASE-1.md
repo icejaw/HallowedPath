@@ -106,6 +106,12 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [ ] On both branches, check for exactly one Ancient Sepulcher and test playing and skipping The Wake.
 - [ ] **0.10.1** — Check for a single localized Ritual Portal announcement after each successful Stage 2, 3 and 4 charge on the path.
 - [ ] Use `hp_stage2 quagmire` and `hp_stage2 caverns` to test each route through the shrine. Check the chosen destination, ordinary exit and trial rewards. Repeat after an earlier Wake if possible.
+#### Ritual Gongs (0.12.0)
+
+- [x] Suppress automatic and delayed Ritual Gong spawns and hide the local base on every peer with `StageTwoTrial` enabled.
+- [ ] Check the Bazaar, both Stage 3 branches and a loop for leftover bases or interactions. Verify The Wake and both exits still work.
+- [ ] Confirm vanilla gongs return with `StageTwoTrial` off.
+
 #### Concept Reliquaries (0.11.0)
 
 - [x] Replace the provisional green and white loot with eligible N'Tormat Pages. Leave the original opening behavior, drop count and loose Page sources intact.
@@ -202,6 +208,6 @@ These are investigation points from the locally installed game, Steam build 2724
 
 ## After the route works
 
-Before public release, playtest Hex removal and finish item and event isolation. Playtest The Wake on both Stage 3 maps, implement the Basilica rewards, and verify the reward totals. Keep the optional Mimic changes in a separate task. Leave the Three Gongs and new cinematics for a future release.
+Before public release, playtest Hex removal and finish item and event isolation. Playtest The Wake on both Stage 3 maps, implement the Basilica rewards, and verify the reward totals. Keep the optional Mimic changes in a separate task. Leave new cinematics for a future release.
 
 **Stop condition** — All four branch and boss combinations reach a correct Stage 5. Ordinary progression works both when ignoring the shrine and when finishing its trial and taking the normal teleporter. Moon and loop choices remain intact. Record traces for each route before changing the loot economy.

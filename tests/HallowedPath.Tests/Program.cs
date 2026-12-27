@@ -187,6 +187,18 @@ Check(InOrder(scale, "HallowedPath.Plugin::get_HostTrial", "RoR2.DirectorCard::s
 Check(InOrder(game.GetType(selection).Methods.Single(m => m.Name == "GenerateDirectorCardWeightedSelection"),
               selection + "::SumAllWeightsInCategory", "RoR2.DirectorCard::selectionWeight", selection + "::calcCardWeight",
               selection + "/CalcCardWeight::Invoke"), "Adjust Reliquary frequency after category normalization");
+const string spawner = "RoR2.InstantiatePrefabBehavior";
+Check(InOrder(Target(spawner, "Start"), spawner + "::instantiateOnStart", spawner + "::InstantiatePrefab") &&
+      InOrder(Target(spawner, "InstantiatePrefab"), spawner + "::InstantiatePrefabInternal",
+              "UnityEngine.Networking.NetworkServer::Spawn"), "Ritual Gong automatic and delayed spawn paths");
+var gong = entry.Methods.Single(m => m.Name == "HideRitualGong");
+Check(entry.Methods.Single(m => m.Name == "InstallTrial").Body.Instructions.Count(i =>
+          i.OpCode == OpCodes.Ldstr && i.Operand as string == gong.Name) == 2 &&
+      InOrder(gong, "HallowedPath.Plugin::trialEnabled", spawner + "::prefab", "UnityEngine.GameObject::SetActive") &&
+      gong.Body.Instructions.Any(i => i.Operand is GenericInstanceMethod get && get.Name == "GetComponent" &&
+          get.GenericArguments.Single().FullName == "RoR2.TrialGongInteraction") &&
+      !InOrder(gong, "UnityEngine.Networking.NetworkServer::get_active"),
+      "Both hooks suppress only Ritual Gong spawners on every peer");
 const string descent = "RoR2.ShrineCatastropheBehavior";
 Check(InOrder(Target(descent, "Awake"), descent + "::purchaseInteraction") &&
       InOrder(Target(descent, "ActivateMajorCatastrophe", "RoR2.Interactor"),

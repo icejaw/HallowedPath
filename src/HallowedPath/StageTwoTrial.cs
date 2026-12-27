@@ -35,6 +35,8 @@ public sealed partial class Plugin
             Patch(typeof(SceneExitController), nameof(SceneExitController.Begin), nameof(AllowExit));
             InstallInteractableFilter();
             Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(EnsureBranchWake), postfix: true);
+            Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.Start), nameof(HideRitualGong));
+            Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.InstantiatePrefab), nameof(HideRitualGong));
             trialInstalled = true;
             Logger.LogInfo("Stage 2 trial hooks installed.");
             InstallDescentVisuals();
@@ -43,6 +45,17 @@ public sealed partial class Plugin
         {
             Logger.LogError($"Stage 2 trial unavailable. Keeping vanilla shrine behavior. {ex}");
         }
+    }
+
+    // The base belongs to the scene on each peer. The networked gong can be
+    // spawned at Start or later by a scene event, even on an inactive spawner.
+    private static bool HideRitualGong(InstantiatePrefabBehavior __instance)
+    {
+        if (instance is not { trialEnabled: true } || !__instance.prefab ||
+            !__instance.prefab.GetComponent<TrialGongInteraction>()) return true;
+
+        __instance.gameObject.SetActive(false);
+        return false;
     }
 
     private const string ReliquaryCard = "iscHollowChest";
