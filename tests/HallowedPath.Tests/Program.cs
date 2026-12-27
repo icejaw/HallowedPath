@@ -262,7 +262,7 @@ Check(InOrder(Target("RoR2.SceneExitController", "ModifyAdvanceStage", "RoR2.Run
 var spawn = Target("RoR2.SpawnCard", "DoSpawn", "UnityEngine.Vector3", "UnityEngine.Quaternion", "RoR2.DirectorSpawnRequest");
 Check(InOrder(spawn, "RoR2.SpawnCard::Spawn", "RoR2.SpawnCard::onSpawnedServerGlobal"),
       "Spawn hook receives the created portal");
-// Both shortcuts use native stage travel. Only the Threshold shortcut simulates a build.
+// Local test commands share host checks and use native stage travel.
 const string commands = "HallowedPath.DebugCommands";
 Check(plugin.Assembly.CustomAttributes.Any(a => a.AttributeType.FullName == "HG.Reflection.SearchableAttribute/OptInAttribute"),
       "Native console scans this assembly");
@@ -277,15 +277,29 @@ MethodDefinition? LocalCommand(string method, string name)
           $"Local {name} console command");
     return command;
 }
-var thresholdCommand = LocalCommand("SkipToThreshold", "hp_threshold");
+var buildCommand = plugin.GetType(commands)?.Methods.SingleOrDefault(m => m.Name == "SkipWithBuild");
+foreach (var (method, name, scene) in new[]
+{
+    ("SkipToThreshold", "hp_threshold", "champrush"),
+    ("SkipToHatchery", "hp_hatchery", "helminthroost"),
+    ("SkipToSolus", "hp_solus", "solusweb")
+})
+{
+    var command = LocalCommand(method, name);
+    Check(InOrder(command, commands + "::SkipWithBuild") &&
+          command?.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldstr && i.Operand as string == scene) == true,
+          $"{name} uses the shared test build for {scene}");
+}
 var stageTwoCommand = LocalCommand("SkipToStageTwo", "hp_stage2");
 Check(InOrder(plugin.GetType(commands)?.Methods.SingleOrDefault(m => m.Name == "CanSkip"),
               "UnityEngine.Networking.NetworkServer::get_active", "HallowedPath.Plugin::get_BossExitsActive",
               "RoR2.SceneDef::stageOrder", "RoR2.Run::stageClearCount", "RoR2.TeleporterInteraction::get_isIdle",
               "RoR2.CharacterMaster::GetBody"), "Shared host, fresh run, idle teleporter and player readiness checks");
-Check(InOrder(thresholdCommand, commands + "::CanSkip", "RoR2.Run::CanPickStage", "RoR2.Run::set_NetworkstageClearCount",
+Check(InOrder(buildCommand, commands + "::CanSkip", "HallowedPath.Plugin::get_ShortcutsActive",
+              "RoR2.Run::CanPickStage", "RoR2.Run::CanPickStage", "RoR2.Run::IsExpansionEnabled",
+              "RoR2.Run::set_NetworkstageClearCount",
               "RoR2.Run::nextStageScene", "RoR2.Run::SetRunStopwatch", "RoR2.TeamManager::SetTeamLevel",
-              commands + "::GiveBuild", "RoR2.Stage::BeginAdvanceStage"), "Threshold test setup precedes travel");
+              commands + "::GiveBuild", "RoR2.Stage::BeginAdvanceStage"), "Validate both scenes and expansions before granting the boss test build and travelling");
 Check(InOrder(Target("RoR2.TeleporterInteraction", "Start"), "RoR2.Run::PickNextStageSceneFromCurrentSceneDestinations") &&
       InOrder(stageTwoCommand, commands + "::CanSkip", "HallowedPath.Plugin::get_HostTrial", "RoR2.Run::nextStageScene",
               "RoR2.SceneDef::stageOrder", "RoR2.SceneDef::preventStageAdvanceCounter", "RoR2.Run::CanPickStage",
@@ -303,10 +317,10 @@ var gameCalls = plugin.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBod
         .Select(i => (Caller: m, Name: ((MethodReference)i.Operand).Name))).ToArray();
 Check(!gameCalls.Any(c => c.Name is "CompleteReaperFight" or "AdvanceStage"),
       "Never repeat fight completion or bypass Stage travel");
-Check(gameCalls.Where(c => c.Name == "BeginAdvanceStage").All(c => c.Caller == thresholdCommand || c.Caller == stageTwoCommand),
+Check(gameCalls.Where(c => c.Name == "BeginAdvanceStage").All(c => c.Caller == buildCommand || c.Caller == stageTwoCommand),
       "Only debug commands can skip stages");
 Check(gameCalls.Where(c => c.Name is "set_NetworkstageClearCount" or "SetTeamLevel" or "SetRunStopwatch")
-               .All(c => c.Caller == thresholdCommand), "Only hp_threshold can set run progress");
+               .All(c => c.Caller == buildCommand), "Only the shared boss test setup can set run progress");
 foreach (var member in plugin.GetMemberReferences().Where(m => m.DeclaringType.Scope.Name == "RoR2"))
 {
     Check(member switch

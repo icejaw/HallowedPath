@@ -1,3 +1,8 @@
+# 0.9.1
+
+- Added `hp_hatchery` and `hp_solus [meadow|hatchery]` for testing both optional portals from a fresh Stage 1. Each uses the same build as `hp_threshold`.
+- Use `hp_solus hatchery` to test the Logbook and workshop portals in one run.
+
 # 0.9.0
 
 - Replaced Reincarnation with optional Ritual Portals in Providence's workshop after the Hatchery teleporter boss and beside the Logbook after Solus Heart. The original exits stay open.

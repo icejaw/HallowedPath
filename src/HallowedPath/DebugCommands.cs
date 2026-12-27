@@ -16,6 +16,12 @@ internal static class DebugCommands
     private const string StageTwoUsage = "hp_stage2 — host only, from a fresh Stage 1. " +
                                          "Enter the normal Stage 2 to test the Shrine of Descent.";
 
+    private const string HatcheryUsage = "hp_hatchery — host only, from a fresh Stage 1. " +
+                                         "Give all players a test build and enter Helminth Hatchery.";
+
+    private const string SolusUsage = "hp_solus [meadow|hatchery] — host only, from a fresh Stage 1. " +
+                                      "Give all players a test build and enter Neural Sanctum to fight Solus Heart.";
+
     // Local commands only. Never forward a client's request to the host.
     [ConCommand(commandName = "hp_stage2", flags = ConVarFlags.None, helpText = StageTwoUsage)]
     private static void SkipToStageTwo(ConCommandArgs args)
@@ -47,43 +53,84 @@ internal static class DebugCommands
     }
 
     [ConCommand(commandName = "hp_threshold", flags = ConVarFlags.None, helpText = ThresholdUsage)]
-    private static void SkipToThreshold(ConCommandArgs args)
+    private static void SkipToThreshold(ConCommandArgs args) =>
+        SkipWithBuild(args, "hp_threshold", BossRoute.Threshold, ThresholdUsage);
+
+    [ConCommand(commandName = "hp_hatchery", flags = ConVarFlags.None, helpText = HatcheryUsage)]
+    private static void SkipToHatchery(ConCommandArgs args) =>
+        SkipWithBuild(args, "hp_hatchery", BossRoute.Hatchery, HatcheryUsage);
+
+    [ConCommand(commandName = "hp_solus", flags = ConVarFlags.None, helpText = SolusUsage)]
+    private static void SkipToSolus(ConCommandArgs args) =>
+        SkipWithBuild(args, "hp_solus", BossRoute.SolusWeb, SolusUsage);
+
+    private static void SkipWithBuild(ConCommandArgs args, string command, string target, string usage)
     {
-        if (!CanSkip(args, "hp_threshold", out var run, out var stage, out var inventories)) return;
-        var destination = args.Count switch
+        if (!CanSkip(args, command, out var run, out var stage, out var inventories)) return;
+        if (target != BossRoute.Threshold && !Plugin.ShortcutsActive)
         {
-            0 => BossRoute.Meadow,
-            1 => args.GetArgString(0).ToLowerInvariant() switch
+            Debug.Log($"Enable BossShortcuts and restart before using {command}.");
+            return;
+        }
+
+        // The two hidden realms need a saved Stage 5 roll. Hatchery has its
+        // own Primordial Teleporter, which chooses its destination on arrival.
+        SceneDef? next = null;
+        if (target == BossRoute.Hatchery)
+        {
+            if (args.Count != 0)
             {
-                "meadow" => BossRoute.Meadow,
-                "hatchery" => BossRoute.Hatchery,
+                Debug.Log(usage);
+                return;
+            }
+        }
+        else
+        {
+            var destination = args.Count switch
+            {
+                0 => BossRoute.Meadow,
+                1 => args.GetArgString(0).ToLowerInvariant() switch
+                {
+                    "meadow" => BossRoute.Meadow,
+                    "hatchery" => BossRoute.Hatchery,
+                    _ => null
+                },
                 _ => null
-            },
-            _ => null
-        };
-        if (destination == null)
+            };
+            if (destination == null)
+            {
+                Debug.Log(usage);
+                return;
+            }
+            next = SceneCatalog.GetSceneDefFromSceneName(destination);
+            if (!next || !run.CanPickStage(next))
+            {
+                Debug.Log("Stage 5 destination unavailable. Helminth Hatchery requires Seekers of the Storm.");
+                return;
+            }
+        }
+
+        var scene = SceneCatalog.GetSceneDefFromSceneName(target);
+        if (!scene || !run.CanPickStage(scene) || (target == BossRoute.SolusWeb &&
+            (!DLC3Content.DLC3 || !run.IsExpansionEnabled(DLC3Content.DLC3))))
         {
-            Debug.Log(ThresholdUsage);
+            Debug.Log(target switch
+            {
+                BossRoute.SolusWeb => "Neural Sanctum unavailable. Solus Heart requires Alloyed Collective.",
+                BossRoute.Hatchery => "Helminth Hatchery unavailable. Enable Seekers of the Storm.",
+                _ => "Soulbound Threshold unavailable."
+            });
             return;
         }
 
-        var threshold = SceneCatalog.GetSceneDefFromSceneName(BossRoute.Threshold);
-        var next = SceneCatalog.GetSceneDefFromSceneName(destination);
-        if (!threshold || !run.CanPickStage(threshold) || !next || !run.CanPickStage(next))
-        {
-            Debug.Log("The requested scenes are unavailable. Helminth Hatchery requires Seekers of the Storm.");
-            return;
-        }
-
-        // AdvanceStage counts the departure from Stage 1 as the fourth clear.
-        // The hidden realm has no teleporter to reroll the saved Stage 5 scene.
+        // AdvanceStage counts departure from Stage 1 as the fourth clear.
         run.NetworkstageClearCount = 3;
-        run.nextStageScene = next;
+        if (next) run.nextStageScene = next;
         run.SetRunStopwatch(25 * 60);
         TeamManager.instance.SetTeamLevel(TeamIndex.Player, 16);
         foreach (var inventory in inventories) GiveBuild(inventory);
-        stage.BeginAdvanceStage(threshold);
-        Debug.Log($"HallowedPath test: entering Soulbound Threshold, return={destination}, players={inventories.Count}.");
+        stage.BeginAdvanceStage(scene);
+        Debug.Log($"HallowedPath test: entering {target}, return={next?.cachedName ?? "normal"}, players={inventories.Count}.");
     }
 
     private static bool CanSkip(ConCommandArgs args, string command, out Run run, out Stage stage,

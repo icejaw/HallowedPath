@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.9.0 · Optional boss shortcuts**
+**0.9.1 · Boss portal test commands**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -88,6 +88,23 @@ or Pages and makes no changes to your level or timer.
 
 Look for the enlarged bound stone, the Descent symbol and the standard
 interaction highlight. Activate the shrine to test its rewards and trial.
+
+### Test the workshop and Logbook portals
+
+Enable `BossShortcuts` and use one command on a fresh Stage 1. Both commands
+give everyone the same level 16 build as `hp_threshold` and set the clock to
+25 minutes. The fights and portal triggers play out normally.
+
+| Command | Where to test |
+|---|---|
+| `hp_hatchery` | Defeat the Helminth Hatchery teleporter boss and check the workbench in Providence's workshop. Requires Seekers of the Storm. |
+| `hp_solus` or `hp_solus meadow` | Fight Solus Heart in Neural Sanctum. Look beside the Logbook about seven seconds after the normal exit opens. The return destination is Sky Meadow. Requires Alloyed Collective. |
+| `hp_solus hatchery` | Same Solus Heart fight, with Helminth Hatchery as the return destination. Requires both expansions. |
+
+To check both portals in one run, use `hp_solus hatchery`. Take the Logbook
+portal, defeat the Harvester and use the Mortal Portal before fighting
+Providence. Then defeat the Hatchery teleporter boss and check the workshop.
+Fighting and defeating Providence first should keep the workshop portal closed.
 
 ### Skip to Soulbound Threshold
 

@@ -21,7 +21,7 @@ public sealed partial class Plugin
     private string? shortcutReturn;
     private Coroutine? shortcutRoutine;
 
-    private static bool ShortcutsActive => instance is { shortcutRun: { } run } && ReferenceEquals(run, Run.instance);
+    internal static bool ShortcutsActive => instance is { shortcutRun: { } run } && ReferenceEquals(run, Run.instance);
 
     private void InstallShortcuts()
     {

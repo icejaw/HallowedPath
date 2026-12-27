@@ -137,6 +137,9 @@ original model in place. Other sources of Pages are unchanged.
 
 ### 6. Check the boss shortcuts (0.9.0)
 
+- [x] Add [host test commands](../README.md#test-the-workshop-and-logbook-portals) for Hatchery and Solus Heart (0.9.1). Both reuse the Threshold test build.
+- [ ] Test `hp_solus hatchery` twice. After the Harvester, take the Mortal Portal directly on one run and defeat Providence on the other. The workshop portal should appear only on the first run after the Hatchery teleporter boss.
+
 - [ ] Check that the Reincarnation cauldrons are absent and that N'Tormat can be completed without that Page. Disable `BossShortcuts` and verify the original Page and shops return.
 - [ ] From an ordinary Hatchery arrival, defeat the teleporter boss. Check the workbench portal, original final teleporter after Providence and normal Hatchery exit on separate runs.
 - [ ] Defeat Solus Heart and wait about seven seconds after the ordinary portal opens. Check that the Logbook is accessible. Compare the normal exit to the Mortal Portal after either boss.
