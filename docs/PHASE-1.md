@@ -138,11 +138,11 @@ original model in place. Other sources of Pages are unchanged.
 ### 6. Check the boss shortcuts (0.9.0)
 
 - [x] Add [host test commands](../README.md#test-the-workshop-and-logbook-portals) for Hatchery and Solus Heart (0.9.1). Both reuse the Threshold test build.
-- [ ] Test `hp_solus hatchery` twice. After the Harvester, take the Mortal Portal directly on one run and defeat Providence on the other. The workshop portal should appear only on the first run after the Hatchery teleporter boss.
-
-- [ ] Check that the Reincarnation cauldrons are absent and that N'Tormat can be completed without that Page. Disable `BossShortcuts` and verify the original Page and shops return.
-- [ ] From an ordinary Hatchery arrival, defeat the teleporter boss. Check the workbench portal, original final teleporter after Providence and normal Hatchery exit on separate runs.
 - [x] **0.9.1 solo playtest** — After `hp_solus hatchery` and a Solus Heart kill, the Ritual Portal appeared by the Logbook and took the player to Soulbound Threshold. The host log showed four clears on both sides and Helminth Hatchery as the saved return.
+- [x] **0.9.1 workshop and Moon** — In the same run, the player defeated the Anima Harvester and took the Mortal Portal to Helminth Hatchery with four clears. The workshop portal remained available and led to Terminal Lucidity. After Providence, the original lunar teleporter took the player to Commencement. The host log showed `cleared=5 loop=1` on entry to both Terminal Lucidity and Commencement.
+- [ ] Repeat `hp_solus hatchery` and defeat Providence through the Harvester door before returning to Hatchery. Check that the workshop portal stays closed after the teleporter boss.
+- [ ] Check that the Reincarnation cauldrons are absent and that N'Tormat can be completed without that Page. Disable `BossShortcuts` and verify the original Page and shops return.
+- [ ] From an ordinary Hatchery arrival, defeat the teleporter boss. Check the workbench portal and the normal Hatchery exit on separate runs.
 - [ ] **0.9.2** — Check that the Logbook portal appears 14 seconds after the ordinary portal opens without a chat announcement. Check Logbook access and compare the normal exit to the Mortal Portal after either boss.
 - [ ] Defeat only the Harvester, then loop. Check the Logbook portal stays closed and the workshop portal is available. Reverse the kills and check the opposite. Defeat both to block both. Start a new run to restore both.
 
