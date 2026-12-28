@@ -56,7 +56,7 @@ in Terminal Lucidity with a Mortal Portal. Route and assembly checks pass.
 Both shortcuts bypassed the Stage 4 Ritual Portal and the game's Stage 5 roll.
 See the [playtest steps](../README.md#boss-exits-playtest) for the remaining checks.
 
-- [ ] Use a test route from a cleared Stage 4 into Soulbound Threshold. Resolve the ordinary Stage 5 destination once from the run's eligible pool and save it before entering the hidden realms.
+- [x] Verify that the Stage 4 Ritual Portal preserves the original Stage 5 destination through the hidden realms. The [online playtest](#online-two-player-playtest-0140) returned the party to Helminth Hatchery.
 - [ ] After the final Harvester phase, preserve normal victory bookkeeping, the Fallen Acolyte interaction and the Mortal Portal. Trigger the existing door sequence once. No Page, sacrifice, revival or complete book should be required.
 - [ ] Verify the collision disappears and the portal is usable on the host and client. Confirm reviving the Fallen Acolyte still works independently.
 - [ ] In Terminal Lucidity preserve the victory event, Echoing Essence, arena cleanup and completion flag. Change the exit to continue to the saved Stage 5 destination. Remove misleading moon or loop choices at this exit.
@@ -185,6 +185,27 @@ original model in place. Other sources of Pages are unchanged.
 - [ ] Defeat only the Harvester, then loop. Check the Logbook portal stays closed and the workshop portal is available. Reverse the kills and check the opposite. Defeat both to block both. Start a new run to restore both.
 
 ### 7. Run the acceptance tests
+
+#### Online two-player playtest (0.14.0)
+
+Three runs on December 27, 2026 in one host session on the Hallowed Path End-to-End profile. No debug skips. The host log records route decisions and meter changes. The game reports record stage visits and total pickups per player.
+
+| Run | Stage 2 | The Wake on Quagmire | Result |
+|---|---|---|---|
+| 1 | Wetland Aspect | Fallback altar. Four deposits before the exit choice. | Lost at Soulbound Threshold. The host had saved Sky Meadow. |
+| 2 | Wetland Aspect | Did not reach Stage 3. | Lost during the trial before either exit was ready. |
+| 3 | Pretender’s Precipice | Existing altar. Four deposits after the exit choice. | Returned to Helminth Hatchery after Providence. Both players finished alive at the main ending (66m 44s). |
+
+- [x] The host placed the Shrine of Descent and applied the 150% Compulsion model on all three runs.
+- [x] Runs 1 and 3 offered ordinary teleporter destinations alongside Ritual Portals on Stages 2–4. Taking the portals led to Quagmire, Basilica and Threshold with two, three and four clears respectively.
+- [x] All eight individual Peace Flower deposits advanced the host meter by 9.52–9.53 percentage points. At 105 seconds per event, that saved 40 seconds per visit.
+- [x] Run 3 logged one pair of Harvester drops at a common origin (Stained Scimitar and Vile Censer), one door request and use of the portal to Terminal Lucidity.
+- [x] The host retained Basilica’s original Helminth Hatchery roll through both bosses. Threshold, Terminal Lucidity and Hatchery each loaded with four clears.
+- [x] The host logged no new workshop portal after Providence. The Primordial Teleporter led to Commencement with five clears. Both players visited every gameplay destination and damaged Mithrix. The game recorded the kill and the main ending.
+- [x] Both players used N’Tormat and collected Pages in every run. Neither collected a Hex. In the winning run Huntress collected four Pages and a Vile Censer. Bandit collected six Pages, a Stained Scimitar and an Earthbound Vessel. The totals match one Harvester item apiece, though the report cannot identify individual pickup sources.
+- [ ] Confirm guest shrine visuals, shared Wake progress and payout, door collision, reward distribution and absence of the workshop portal with the players.
+
+**Investigate the phase transition.** Run 3 logged an `ArgumentOutOfRangeException` in `ReaperSpawnSecondPhase.OnEnter` at `IL_008E`. The installed game iterates from the last team member and increments the index. The Harvester rewards appeared in the trace and the party reached Providence. Check what each player saw and reproduce before changing the encounter.
 
 #### First playtest pass (0.13.0)
 
