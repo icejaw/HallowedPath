@@ -152,7 +152,9 @@ Pending in-game checks on a fresh run with `removeHexes=True` in the host log
 - [ ] Verify normal vision on Stage 5 and no Hallowed Shrine after the fight.
 - [ ] Play the Stage 2 trial with Pages. Check both exits, no Hex cleanup wave or Hallowed Shrine, and a usable free Concept Reliquary wherever one spawns.
 - [ ] Use Dark Alchemy on a Hallowed item and a yellow item. Each should yield two copies of one green item.
-- [ ] Defeat Echo of Providence with an eligible survivor. Check only that survivor's skin unlocks. A normal win without Providence should leave the challenge locked. Repeat with a second player.
+- [x] **Railgunner** — The player confirmed that defeating Echo of Providence unlocked Railgunner’s former ten-Hex skin during an earlier playtest.
+- [ ] Verify the same unlock for MUL-T, Mercenary, Loader, Void Fiend and False Son.
+- [ ] Check in co-op that each player unlocks only their own survivor’s skin. Verify that a win without defeating Providence leaves the challenge locked.
 - [ ] Restart with `RemoveHexes` disabled. Verify vanilla Hexes and skin conditions while retaining the route.
 
 ### 5. Retire the Shrine of Compulsion
