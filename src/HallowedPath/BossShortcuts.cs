@@ -84,10 +84,15 @@ public sealed partial class Plugin
             stage.completed || !stage.sceneDef || stage.sceneDef.cachedName != source ||
             SceneExitController.isRunning || Run.instance.isGameOverServer) return false;
 
-        // Preserve the native flags even if a later loop clears them.
+        RememberBossKills();
+        return route.ShortcutTarget(source) == target;
+    }
+
+    // Both shortcuts and the Bazaar gong remember kills across loops.
+    private void RememberBossKills()
+    {
         route.ProvidenceDefeated |= Run.instance.GetEventFlag("ULTIMA_COMPLETED");
         route.HarvesterDefeated |= Run.instance.GetEventFlag("ReaperBossDefeated");
-        return route.ShortcutTarget(source) == target;
     }
 
     private void QueueShortcut(string source, float delay)

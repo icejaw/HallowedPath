@@ -1,5 +1,6 @@
 using System;
 using BepInEx;
+using EntityStates.Interactables.TrialGong;
 using EntityStates.Missions.ProvidenceBossEncounter;
 using EntityStates.TeleporterCatastrophe.DLC4.Teleporter;
 using HarmonyLib;
@@ -16,7 +17,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.14.1";
+    public const string PluginVersion = "0.15.0";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -54,7 +55,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         }
 
         if (instance == this && Config.Bind("Progression", "StageTwoTrial", true,
-                "Enable the Stage 2 trial and optional route, retire Compulsion, Ritual Gongs and Lesser Catastrophes, restrict The Wake to Hallowed Concepts stages, let Peace Flowers advance The Wake and reduce Concept Reliquary frequency elsewhere. Restart to apply.").Value)
+                "Enable the Stage 2 trial and optional route, retire Compulsion and Lesser Catastrophes, restrict Ritual Gongs to eligible Bazaar visits, restrict The Wake to Hallowed Concepts stages, let Peace Flowers advance The Wake and reduce Concept Reliquary frequency elsewhere. Restart to apply.").Value)
             InstallTrial();
 
         if (instance == this && Config.Bind("Progression", "RemoveHexes", true,
@@ -163,7 +164,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         TraceStage("entered", stage);
         var run = Run.instance;
         if (!active || !run || !stage || !stage.sceneDef) return;
-        if (trialEnabled) TrialArrival(stage.sceneDef, run.stageClearCountInCurrentLoop);
+        if (trialEnabled) TrialArrival(stage, run.stageClearCountInCurrentLoop);
         route.Arrive(stage.sceneDef.cachedName, run.stageClearCountInCurrentLoop, StageFive(run, run.nextStageScene));
         if (route.Current == BossRoute.Phase.Outside)
         {
@@ -215,8 +216,8 @@ public sealed partial class Plugin : BaseUnityPlugin
                 exit.doNotIncrementStageNumber = true;
             }
             else if (route.DepartStageFour(run.stageClearCountInCurrentLoop, target.cachedName,
-                                      StageFive(run, run.nextStageScene)))
-                exit.doNotIncrementStageNumber = false;
+                                      StageFive(run, run.nextStageScene), trialEnabled && trial.InBazaar))
+                exit.doNotIncrementStageNumber = trialEnabled && trial.InBazaar;
             else if (route.Current == BossRoute.Phase.Choice && target.cachedName == BossRoute.Lucidity)
                 exit.doNotIncrementStageNumber = true;
         }
@@ -228,6 +229,18 @@ public sealed partial class Plugin : BaseUnityPlugin
     {
         if (!active || !NetworkServer.active || !result.spawnedInstance ||
             result.spawnRequest == null || !result.spawnRequest.spawnCard) return;
+        if (trialEnabled && trial.InBazaar && bazaarGong && !ritualPortal &&
+            bazaarGong!.trialGongState is GongRungState && result.spawnRequest.spawnCard == bazaarGong.portalSpawnCard)
+        {
+            ritualPortal = result.spawnedInstance.GetComponentInChildren<SceneExitController>(true);
+            if (ritualPortal)
+            {
+                ritualPortal!.isAlternatePath = false;
+                ritualPortal.doNotIncrementStageNumber = true;
+                if (trace) Logger.LogInfo($"Bazaar Ritual Portal opened. target={trial.Offer}");
+            }
+            else NetworkServer.Destroy(result.spawnedInstance);
+        }
         if (trialEnabled && trial.Armed && trialTeleporter && trialTeleporter!.mainStateMachine &&
             trialTeleporter.mainStateMachine.state is OverchargingState state &&
             result.spawnRequest.spawnCard == state.portalSpawnCard)

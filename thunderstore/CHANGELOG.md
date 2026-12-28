@@ -1,3 +1,9 @@
+# 0.15.0
+
+- The Ritual Gong returns in the Bazaar Between Time after Stage 2, 3 or 4. Ring it to start or resume the Hallowed path without losing the regular exit. The Bazaar preserves the trial’s branch and the Stage 5 roll.
+- Seers can offer Tenebrous Quagmire, Damp Caverns and Lurid Basilica again. Ordinary teleporter rolls still exclude those stages.
+- Defeating either the Anima Harvester or Providence retires the gong for the run. Seer visits remain available without a follow-up boss route.
+
 # 0.14.1
 
 - Defeating the Anima Harvester now always shows the localized “Return to the Mortal Plane or...” objective with `BossExits` enabled. The team's Pages have no effect on the objective or the portal destination.

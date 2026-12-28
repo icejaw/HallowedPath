@@ -32,15 +32,13 @@ public sealed partial class Plugin
             Patch(typeof(DLC4CatastropheProvider), nameof(DLC4CatastropheProvider.SpawnLesserCatastrophesServer),
                 nameof(AllowLesserCatastrophes));
             Patch(typeof(Run), nameof(Run.PickNextStageScene), nameof(FilterOrdinaryStages));
-            Patch(typeof(BazaarController), "SetUpSeerStations", nameof(FilterSeers), transpiler: true);
             Patch(typeof(SceneExitController), nameof(SceneExitController.Begin), nameof(AllowExit));
             InstallInteractableFilter();
             Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(AllowWake));
             Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(EnsureBranchWake), postfix: true);
             Patch(typeof(WakeController), nameof(WakeController.AddPeaceFlowers), nameof(AdvanceWake), postfix: true);
             Patch(typeof(Language), nameof(Language.GetLocalizedStringByToken), nameof(DescribePeaceFlower), postfix: true);
-            Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.Start), nameof(HideRitualGong));
-            Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.InstantiatePrefab), nameof(HideRitualGong));
+            InstallBazaarGong();
             trialInstalled = true;
             Logger.LogInfo("Stage 2 trial hooks installed.");
             InstallDescentVisuals();
@@ -49,17 +47,6 @@ public sealed partial class Plugin
         {
             Logger.LogError($"Stage 2 trial unavailable. Keeping vanilla shrine behavior. {ex}");
         }
-    }
-
-    // The base belongs to the scene on each peer. The networked gong can be
-    // spawned at Start or later by a scene event, even on an inactive spawner.
-    private static bool HideRitualGong(InstantiatePrefabBehavior __instance)
-    {
-        if (instance is not { trialEnabled: true } || !__instance.prefab ||
-            !__instance.prefab.GetComponent<TrialGongInteraction>()) return true;
-
-        __instance.gameObject.SetActive(false);
-        return false;
     }
 
     private const string ReliquaryCard = "iscHollowChest";
@@ -190,15 +177,23 @@ public sealed partial class Plugin
         ReleaseRitualCard();
         trialEnabled = false;
         trial = new TrialRoute();
+        bazaarGong = null;
+        bazaarSpawner = null;
         trialTeleporter = null;
         ritualPortal = null;
     }
 
-    private void TrialArrival(SceneDef scene, int cleared)
+    private void TrialArrival(Stage stage, int cleared)
     {
+        var scene = stage.sceneDef;
         trial.Arrive(scene.cachedName, cleared);
         trialTeleporter = null;
         ritualPortal = null;
+        if (trial.InBazaar)
+        {
+            PrepareBazaar(stage, cleared);
+            if (trial.Offer != null) return;
+        }
         if (trial.NextPortal == null) ReleaseRitualCard();
         else if (trace) Logger.LogInfo($"Hallowed path entered. scene={scene.cachedName} nextPortal={trial.NextPortal}");
     }
@@ -292,27 +287,6 @@ public sealed partial class Plugin
         if (ordinary.Count > 0 && ordinary.Count < choices.Count) choices = ordinary;
     }
 
-    // Read the extra exclusion only during Seer selection. Leave shared SceneDefs alone.
-    private static IEnumerable<CodeInstruction> FilterSeers(IEnumerable<CodeInstruction> instructions)
-    {
-        var field = AccessTools.DeclaredField(typeof(SceneDef), nameof(SceneDef.filterOutOfBazaar));
-        int matches = 0;
-        foreach (var instruction in instructions)
-        {
-            if (instruction.opcode == OpCodes.Ldfld && instruction.operand is System.Reflection.FieldInfo f && f == field)
-            {
-                matches++;
-                instruction.opcode = OpCodes.Call;
-                instruction.operand = AccessTools.DeclaredMethod(typeof(Plugin), nameof(HideFromSeers));
-            }
-            yield return instruction;
-        }
-        if (matches != 1) throw new InvalidOperationException("Unknown Bazaar Seer selection.");
-    }
-
-    private static bool HideFromSeers(SceneDef scene) =>
-        scene.filterOutOfBazaar || (HostTrial && TrialRoute.IsHallowedStage(scene.cachedName));
-
     private bool IsTrialTeleporter()
     {
         var tp = TeleporterInteraction.instance;
@@ -359,8 +333,8 @@ public sealed partial class Plugin
     private void OnTeleporterCharged(TeleporterInteraction tp)
     {
         if (!HostTrial || !tp || tp != TeleporterInteraction.instance) return;
-        // Stage 2 already spawns its portal in OverchargingState. Later stages only
-        // offer another portal after arriving via the preceding Ritual Portal.
+        // Stage 2 spawns its portal in OverchargingState. Later visits can
+        // continue after a Ritual Portal or an eligible Bazaar selection.
         var request = trial.TakePortalRequest();
         if (request == null) return;
 

@@ -53,9 +53,13 @@ internal sealed class BossRoute
 
     internal static bool IsStageFive(string? scene) => scene is Meadow or Hatchery;
 
-    internal bool DepartStageFour(int cleared, string? target, string? next)
+    internal bool BazaarOpen => !HarvesterDefeated && !ProvidenceDefeated;
+
+    internal bool DepartStageFour(int cleared, string? target, string? next, bool fromBazaar = false)
     {
-        if (Current != Phase.Outside || cleared != 3 || target != Threshold || !IsStageFive(next))
+        // The Blue Portal already counted Stage 4 when the party entered the Bazaar.
+        if (Current != Phase.Outside || cleared != (fromBazaar ? 4 : 3) ||
+            (fromBazaar && !BazaarOpen) || target != Threshold || !IsStageFive(next))
             return false;
 
         Destination = next;

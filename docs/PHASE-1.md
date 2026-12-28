@@ -15,6 +15,8 @@
 | Stage 2 after the trial | Take the Ritual Portal | Tenebrous Quagmire or Damp Caverns, 50/50 |
 | Either Hallowed Stage 3 | Take the regular teleporter or Ritual Portal | Ordinary Stage 4 or Lurid Basilica, respectively |
 | Lurid Basilica | Take the regular teleporter or Ritual Portal | Standard Stage 5 or Soulbound Threshold, respectively |
+| Bazaar after Stage 2, 3 or 4 | Ring the gong and take its portal | Stage 3 branch, Basilica or Threshold respectively, until either boss dies |
+| Bazaar | Select a Hallowed stage at a Seer | Visit the selected stage. Continue the path only if both bosses are still alive. |
 | Anima Harvester defeated | Take the Mortal Portal | Standard Stage 5 |
 | Anima Harvester defeated | Enter the broken doorway | Terminal Lucidity |
 | Echo of Providence defeated via Basilica | Collect rewards and leave | Same standard Stage 5 |
@@ -23,9 +25,9 @@
 | Sky Meadow or eligible Helminth Hatchery | Use the Primordial Teleporter | Normal moon or loop choice |
 
 The team can activate the shrine once per run. Each Ritual Portal advances
-one step along the Hallowed path. Taking the regular teleporter, a Blue
-Portal or any other exit ends the branch. Keep the rewards and the ordinary
-destination. Neither Pages nor a Bazaar visit commits a player to this path.
+one step along the Hallowed path. The regular teleporter ends the branch.
+A Blue Portal preserves the choice in the Bazaar. Neither Pages nor ringing
+the gong commits the party to the path. Keep all earned rewards.
 
 ## Build order
 
@@ -87,8 +89,8 @@ limit normal vision to 50 m, consistent with the dark screenshot. The log
 also recorded an index error during the Harvester's second phase spawn.
 It occurred in the game's monster cleanup loop and did not block the exit.
 
-- [x] Track the trial and accepted exits per run. Only the chosen Ritual Portal carries progression to the next stage.
-- [x] Exclude the three Hallowed stages from ordinary rolls and Bazaar Seer offers. Preserve a custom pool if filtering would leave it empty.
+- [x] Track the trial and accepted exits per run. A Ritual Portal or an eligible Hallowed Seer destination can start or resume the path.
+- [x] Exclude the three Hallowed stages from ordinary rolls. Preserve native Seer offers. Preserve a custom pool if filtering would leave it empty.
 - [x] Use the native Stage 2 shrine, major catastrophe and extra boss without a Page prerequisite. Keep the native duplicate and availability checks.
 - [x] Use the Conduit Canyon interaction after the overcharge. Keep the teleporter usable if a portal fails.
 - [x] Roll the Stage 3 branch once with a separate seeded generator. Preserve the ordinary teleporter destination at each step.
@@ -122,10 +124,14 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [ ] Collect Pages before the shrine, during the branch and after leaving it. Check for no Lesser Catastrophes and a working shrine trial, extra boss and both exits.
 - [ ] Confirm vanilla Wake and Lesser Catastrophe behavior with `StageTwoTrial` disabled.
 
-#### Ritual Gongs (0.12.0)
+#### Bazaar gong and Seers (0.15.0)
 
-- [x] Suppress automatic and delayed Ritual Gong spawns and hide the local base on every peer with `StageTwoTrial` enabled.
-- [ ] Check the Bazaar, both Stage 3 branches and a loop for leftover bases or interactions. Verify The Wake and both exits still work.
+- [x] Keep Ritual Gongs and their bases off every other map. Reuse the Bazaar gong and the native Ritual Portal. Keep the normal exit available and leave Seer selection to the game.
+- [ ] Visit after Stage 1 and confirm the gong and base are absent. Use a Blue Portal after an ordinary Stage 2, 3 or 4 and confirm one gong opens a single portal to the matching destination without another stage increment.
+- [ ] Use `hp_stage2 caverns`, complete the trial and visit the Bazaar. Check that the gong still leads to Damp Caverns. Repeat from Quagmire or Caverns to Basilica, then from Basilica to Threshold. Check that the Mortal Portal preserves Stage 5.
+- [ ] Use an ordinary exit after ringing the gong. Check for no forced detour. On a separate visit, select a Hallowed Seer destination and verify its next Ritual Portal.
+- [ ] Check the base, prompt, interaction and portal on both peers, including a late visit after the original trial timer expires.
+- [ ] Loop after defeating either boss. Verify no gong, no base and no follow-up boss route from a Hallowed Seer choice. New runs restore eligibility.
 - [ ] Confirm vanilla gongs return with `StageTwoTrial` off.
 
 #### Concept Reliquaries (0.11.0)
@@ -218,7 +224,7 @@ Three runs on December 27, 2026 in one host session on the Hallowed Path End-to-
 - [x] Installed files match the release package in Hallowed Path Test. The installed DLL passed 368 assembly checks and the test runner passed 373 route checks.
 - [ ] From a fresh Stage 1, use `hp_stage2 quagmire`. Activate the shrine without Pages, check the book, Page and boss drops, then take the Ritual Portal. Complete The Wake on Quagmire and take the regular teleporter to an ordinary Stage 4. Confirm the branch ends.
 - [ ] Return to the title screen without restarting the game. Use `hp_stage2 caverns` in a new run and verify the shrine model persists. Take the Ritual Portal, skip The Wake, continue to Basilica and use its regular teleporter to reach Stage 5.
-- [ ] During both runs, check for Pages from Reliquaries, no Ritual Gongs or Lesser Catastrophes, and no Ancient Sepulchers on ordinary stages. Record observations separately from logged destinations and clear counts.
+- [ ] During both runs, check for Pages from Reliquaries, no Ritual Gongs outside the Bazaar or Lesser Catastrophes, and no Ancient Sepulchers on ordinary stages. Record observations separately from logged destinations and clear counts.
 
 #### Full acceptance matrix
 
@@ -227,7 +233,7 @@ Three runs on December 27, 2026 in one host session on the Hallowed Path End-to-
 | DLC off, then DLC on with shrine ignored | No route override. Ordinary destinations remain usable. |
 | No Pages on Stage 2 | Shrine and trial work. No Page is required to enter. |
 | Complete trial, then use normal teleporter | Normal Stage 3 and Stage 4. Keep the Page and trial loot. No extra charge, duplicate rewards or forced Hallowed events. |
-| Complete trial, then use Blue Portal | Normal Bazaar and Seer rules apply. No Hallowed destination is queued. |
+| Complete trial, then use Blue Portal | Gong preserves the Stage 3 roll. The regular Bazaar exit stays available. |
 | Ritual Portal fails to spawn | Normal teleporter remains usable after the trial. |
 | Two players choose different exits at nearly the same time | The server accepts a single exit. Everyone reaches the same Stage 3 with one stage increment. |
 | Regular teleporter on Quagmire or Caverns | Ordinary Stage 4 with no Hallowed continuation |
@@ -237,7 +243,7 @@ Three runs on December 27, 2026 in one host session on the Hallowed Path End-to-
 | Force Quagmire and defeat Providence | Basilica → Threshold → Terminal Lucidity → Stage 5 |
 | Force Caverns and defeat Providence | Same progression, exactly one reward sequence |
 | Harvester defeated without Pages | Both exits accessible. Acolyte can still be revived. |
-| Blue Portal during the branch | Bazaar resumes ordinary progression. No stale Ritual Portal or Hallowed Seer offer. |
+| Blue Portal during the branch | Use the gong to resume at the next step, or leave normally. No extra clear. |
 | Seekers of the Storm disabled | Helminth Hatchery never selected |
 | Two-player host and client | Same choice, visible door state, functional exits, no duplicate spawn or reward |
 | Eclipse, loop, death and new run | Correct stage count, no forced early ending, no stale state |

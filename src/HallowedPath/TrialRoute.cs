@@ -3,6 +3,7 @@ namespace HallowedPath;
 // An offer is local to the current scene. Only the first accepted exit can commit it.
 internal sealed class TrialRoute
 {
+    internal const string Bazaar = "bazaar";
     internal const string Quagmire = "mire";
     internal const string Caverns = "fungal";
     internal const string Basilica = "sanctum";
@@ -15,6 +16,20 @@ internal sealed class TrialRoute
     internal bool Departing { get; private set; }
 
     private string? testBranch;
+    private string? bluePortalBranch;
+    internal bool InBazaar { get; private set; }
+
+    internal void OfferBazaar(int cleared, BossRoute bosses, string? stageFive, bool chooseCaverns)
+    {
+        if (!InBazaar || !bosses.BazaarOpen || Departing || Offer != null) return;
+        Offer = cleared switch
+        {
+            2 => bluePortalBranch ?? (chooseCaverns ? Caverns : Quagmire),
+            3 => Basilica,
+            4 when BossRoute.IsStageFive(stageFive) => BossRoute.Threshold,
+            _ => null
+        };
+    }
 
     internal static bool IsBranch(string? name) => name is Quagmire or Caverns;
     internal static bool IsHallowedStage(string? name) => IsBranch(name) || name == Basilica;
@@ -60,12 +75,18 @@ internal sealed class TrialRoute
     {
         if (Departing || Offer == null) return;
         Departing = true;
+        if (!usedRitualPortal && target == Bazaar && IsBranch(Offer)) bluePortalBranch = Offer;
         if (usedRitualPortal && target == Offer) Pending = Offer;
+        // A Seer can select the other Stage 3 branch independently of the gong.
+        if (InBazaar && !usedRitualPortal && ((IsBranch(Offer) && IsBranch(target)) ||
+            (Offer == Basilica && target == Basilica))) Pending = target;
         Offer = null;
     }
 
     internal void Arrive(string scene, int cleared)
     {
+        InBazaar = scene == Bazaar;
+        if (!InBazaar || cleared != 2) bluePortalBranch = null;
         if (cleared != 1) testBranch = null;
         NextPortal = Pending == scene ? (cleared, scene) switch
         {

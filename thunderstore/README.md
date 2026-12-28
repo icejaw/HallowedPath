@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.14.1 · Anima Harvester objective**
+**0.15.0 · Bazaar Between Time**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -18,8 +18,8 @@ At each step the **teleporter** continues the regular run. Take the
 | Lurid Basilica | Sky Meadow or Helminth Hatchery | Soulbound Threshold |
 
 The shrine can be activated once per run. Ignoring it leaves the normal
-teleporter event intact. Leaving through another exit keeps your rewards
-and ends the branch. The later Ritual Portals require no further trials.
+teleporter event intact. You keep your rewards whichever exit you take.
+A Blue Portal lets you visit the Bazaar and choose whether to continue.
 
 Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
@@ -27,11 +27,26 @@ that the Basilica teleporter offered. The objective reads “Return to the
 Mortal Plane or...” regardless of which Pages the team has. No sacrifice
 is required. The Primordial Teleporter still offers the moon or a loop.
 
-## Ritual Gongs
+## Bazaar Between Time
 
-With `StageTwoTrial` enabled, Ritual Gongs and their bases no longer appear
-on any stage, including the Bazaar Between Time. This removes the gong
-entrance to the Winnowings. Ritual Portals remain available.
+Ring the Ritual Gong to open an optional Ritual Portal. The regular exit
+remains available. The gong works after ordinary and Hallowed stages alike,
+even if you skipped the Shrine of Descent. It grants no trial rewards.
+
+| Last stage cleared this loop | Ritual Portal |
+|---|---|
+| Stage 2 | Tenebrous Quagmire or Damp Caverns (50/50). If the trial already offered a branch, the gong keeps it. |
+| Stage 3 | Lurid Basilica |
+| Stage 4 | Soulbound Threshold. The Mortal Portal returns to the original Stage 5. |
+
+Seers can also offer Quagmire, Caverns or Basilica at their normal stage
+number. Taking the Bazaar exit to one of these stages lets you follow the
+path from there. Ordinary teleporter rolls still exclude those stages.
+
+Defeating **either** the Anima Harvester or Providence retires the gong for
+the rest of the run, including later loops. Seers can still offer those
+stages, but visiting one no longer opens a route to the bosses. With
+`StageTwoTrial` enabled, gongs are absent everywhere else.
 
 ## The Wake and Concept Reliquaries
 
@@ -177,7 +192,7 @@ Use an isolated BepInExPack profile with Hallowed Concepts enabled in
 standard-order Classic or Eclipse. For co-op testing, use matching builds
 on all peers. Read the host's `BepInEx/LogOutput.log` for route events.
 Change `BepInEx/config/com.icejaw.hallowedpath.cfg` and restart to apply.
-`StageTwoTrial` controls the shrine changes, Ritual Gong removal, trial portals, stage pools,
+`StageTwoTrial` controls the shrine changes, the Bazaar gong, trial portals, stage pools,
 Lesser Catastrophes, The Wake and Concept Reliquary placement.
 Set `BossShortcuts` to false to restore Reincarnation and disable both shortcuts.
 Set `RemoveHexes` to false to restore vanilla Hexes and challenges. `BossExits`

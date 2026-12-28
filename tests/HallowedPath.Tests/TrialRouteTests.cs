@@ -5,6 +5,7 @@ internal static class TrialRouteTests
 {
     public static void Run(Action<bool, string> check)
     {
+        TestBazaar(check);
         foreach (string branch in new[] { Quagmire, Caverns })
         foreach (string stageFive in new[] { BossRoute.Meadow, BossRoute.Hatchery })
         foreach (int leaveAt in new[] { 2, 3, 4, 5 })
@@ -95,5 +96,76 @@ internal static class TrialRouteTests
         }
         check(IsHallowedStage(Quagmire) && IsHallowedStage(Caverns) && IsHallowedStage(Basilica) &&
               !IsHallowedStage("goolake") && !IsHallowedStage(BossRoute.Meadow), "ordinary stage filter");
+    }
+
+    private static void TestBazaar(Action<bool, string> check)
+    {
+        foreach (int cleared in new[] { 0, 1, 2, 3, 4, 5 })
+        foreach (bool harvester in new[] { false, true })
+        foreach (bool providence in new[] { false, true })
+        foreach (bool caverns in new[] { false, true })
+        foreach (var next in new[] { BossRoute.Meadow, BossRoute.Hatchery, null })
+        {
+            var bosses = new BossRoute { HarvesterDefeated = harvester, ProvidenceDefeated = providence };
+            bosses.Reset(); // Changing scenes or loops preserves both kills.
+            var r = new TrialRoute();
+            r.Arrive(Bazaar, cleared);
+            r.OfferBazaar(cleared, bosses, next, caverns);
+            r.OfferBazaar(cleared, bosses, next, !caverns);
+            string? expected = harvester || providence ? null : cleared switch
+            {
+                2 => caverns ? Caverns : Quagmire,
+                3 => Basilica,
+                4 when next != null => BossRoute.Threshold,
+                _ => null
+            };
+            check(r.Offer == expected && !r.Armed && !r.Spent && r.Pending == null,
+                  $"optional gong after {cleared} clears, kills {harvester}/{providence}, return {next}");
+            if (expected == BossRoute.Threshold)
+            {
+                check(bosses.DepartStageFour(cleared, expected, next, true), "save Bazaar Stage 5 roll");
+                bosses.Arrive(expected, cleared, null);
+                check(bosses.Current == BossRoute.Phase.Harvester && bosses.Destination == next,
+                      "no extra clear or reroll from the Bazaar");
+            }
+            else check(!bosses.DepartStageFour(cleared, BossRoute.Threshold, next, true),
+                       "no early, repeated or stranded boss visit");
+            r.Depart(false, cleared == 2 ? Caverns : Basilica);
+            r.Arrive(cleared == 2 ? Caverns : Basilica, cleared);
+            var continuation = expected == null ? null : cleared switch
+                { 2 => Basilica, 3 => BossRoute.Threshold, _ => null };
+            check(r.TakePortalRequest() == continuation, "Seer visits only continue a live branch");
+        }
+
+        foreach (string branch in new[] { Quagmire, Caverns })
+        foreach (string choice in new[] { "gong", "normal", "oppositeSeer", "arena" })
+        {
+            var r = new TrialRoute();
+            var bosses = new BossRoute();
+            r.Arm();
+            r.CompleteTrial(branch == Caverns);
+            r.Depart(false, Bazaar);
+            r.Arrive(Bazaar, 2);
+            r.OfferBazaar(2, bosses, null, branch != Caverns);
+            check(r.Offer == branch && r.Spent && !r.Arm(), "Blue Portal preserves trial roll without a new payout");
+            var target = choice switch { "gong" => branch, "oppositeSeer" => branch == Caverns ? Quagmire : Caverns,
+                                         "arena" => "arena", _ => "frozenwall" };
+            r.Depart(choice == "gong", target);
+            r.Depart(true, branch);
+            r.Arrive(target, 2);
+            check(r.TakePortalRequest() == (IsBranch(target) ? Basilica : null), "only the chosen exit counts");
+            if (!IsBranch(target)) continue;
+            r.Depart(false, Bazaar);
+            r.Arrive(Bazaar, 3);
+            r.OfferBazaar(3, bosses, null, false);
+            check(r.Offer == Basilica, "resume via the Bazaar after a Hallowed Stage 3");
+            r.Depart(true, Basilica);
+            r.Arrive(Basilica, 3);
+            check(r.TakePortalRequest() == BossRoute.Threshold, "the Basilica still offers Threshold");
+            r.Depart(false, Bazaar);
+            r.Arrive(Bazaar, 4);
+            r.OfferBazaar(4, bosses, BossRoute.Hatchery, false);
+            check(r.Offer == BossRoute.Threshold, "resume after Basilica");
+        }
     }
 }

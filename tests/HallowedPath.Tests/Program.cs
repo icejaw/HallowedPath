@@ -191,13 +191,36 @@ Check(InOrder(Target(spawner, "Start"), spawner + "::instantiateOnStart", spawne
       InOrder(Target(spawner, "InstantiatePrefab"), spawner + "::InstantiatePrefabInternal",
               "UnityEngine.Networking.NetworkServer::Spawn"), "Ritual Gong automatic and delayed spawn paths");
 var gong = entry.Methods.Single(m => m.Name == "HideRitualGong");
-Check(entry.Methods.Single(m => m.Name == "InstallTrial").Body.Instructions.Count(i =>
+Check(entry.Methods.Single(m => m.Name == "InstallBazaarGong").Body.Instructions.Count(i =>
           i.OpCode == OpCodes.Ldstr && i.Operand as string == gong.Name) == 2 &&
       InOrder(gong, "HallowedPath.Plugin::trialEnabled", spawner + "::prefab", "UnityEngine.GameObject::SetActive") &&
       gong.Body.Instructions.Any(i => i.Operand is GenericInstanceMethod get && get.Name == "GetComponent" &&
           get.GenericArguments.Single().FullName == "RoR2.TrialGongInteraction") &&
       !InOrder(gong, "UnityEngine.Networking.NetworkServer::get_active"),
       "Both hooks suppress only Ritual Gong spawners on every peer");
+const string interaction = "RoR2.TrialGongInteraction";
+const string gongStates = "EntityStates.Interactables.TrialGong.";
+Check(InOrder(Target(interaction, "Awake"), interaction + "::set_gongStateMachine") &&
+      InOrder(Target("RoR2.EntityStateMachine", "Start"), "RoR2.EntityStateMachine::initialStateType"),
+      "Gong initial state can be configured after Awake and before Start");
+Check(Target(interaction, "GetInteractability", "RoR2.Interactor")?.Parameters[0].Name == "activator" &&
+      InOrder(Target(interaction, "OnIncomingDamageServer", "RoR2.DamageInfo"), interaction + "::GetInteractability",
+              gongStates + "BaseTrialGongState::OnStruck"), "A hit uses the gong's interaction checks");
+Check(InOrder(Target(gongStates + "GongWaitForInteraction", "OnStruck", "RoR2.DamageInfo"),
+              gongStates + "GongRungState::.ctor", "RoR2.EntityStateMachine::SetNextState"), "A strike rings the gong");
+Target(gongStates + "GongWaitForInteraction", "GetContextString", "RoR2.Interactor");
+Check(InOrder(Target(gongStates + "GongRungState", "OnEnter"),
+              interaction + "::portalSpawnCard", interaction + "::portalSpawnCardDanger",
+              interaction + "::get_destinationSceneServer", "RoR2.DirectorCore::TrySpawnObject",
+              "RoR2.SceneExitController::destinationScene", "RoR2.SceneExitController::useRunNextStageScene",
+              interaction + "::set_portalConsumedServer"), "Native gong spawns one portal with an explicit target");
+Check(InOrder(entry.Methods.Single(m => m.Name == "PrepareGongPortal"), "HallowedPath.Plugin::get_HostTrial",
+              "HallowedPath.Plugin::get_InBazaar", interaction + "::portalSpawnCardDanger",
+              interaction + "::portalSpawnCard", interaction + "::set_destinationSceneServer"),
+      "Both gong variants open the host's Ritual Portal");
+Check(InOrder(entry.Methods.Single(m => m.Name == "OnSpawned"), "HallowedPath.TrialRoute::get_InBazaar",
+              interaction + "::portalSpawnCard", "HallowedPath.Plugin::ritualPortal",
+              "RoR2.SceneExitController::doNotIncrementStageNumber"), "Gong exit preserves the Bazaar clear count");
 const string descent = "RoR2.ShrineCatastropheBehavior";
 Check(InOrder(Target(descent, "Awake"), descent + "::purchaseInteraction") &&
       InOrder(Target(descent, "ActivateMajorCatastrophe", "RoR2.Interactor"),
@@ -311,8 +334,10 @@ Check(InOrder(lesser, "HallowedPath.Plugin::get_HostTrial") &&
       !lesser.Body.Instructions.Any(i => i.Operand is MemberReference m && m.DeclaringType?.FullName == "HallowedPath.TrialRoute"),
       "Lesser Catastrophe suppression is independent of shrine and branch state");
 Target("RoR2.Run", "PickNextStageScene", "WeightedSelection`1<RoR2.SceneDef>");
-Check(InOrder(Target("RoR2.BazaarController", "SetUpSeerStations"), "RoR2.SceneDef::filterOutOfBazaar"),
-      "Seer candidates respect the scene filter");
+Check(!instructions.Any(i => i.Operand as string == "SetUpSeerStations") &&
+      InOrder(Target("RoR2.SeerStationController", "SetRunNextStageToTarget"),
+              "RoR2.SceneExitController::destinationScene", "RoR2.SceneExitController::useRunNextStageScene"),
+      "Seers retain native selection and set the regular exit's destination");
 Check(InOrder(Target("RoR2.DLC4ProgressionController", "RewardAllPlayersPages", "RoR2.TeamIndex"),
               "RoR2.Inventory::get_keyItem", "RoR2.DLC4ProgressionController::SpawnPageReward",
               "RoR2.DLC4BookManagerServer::CanSpawnBook"), "Native Page reward checks for existing books");
