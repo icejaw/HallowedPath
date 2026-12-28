@@ -203,9 +203,12 @@ Three runs on December 27, 2026 in one host session on the Hallowed Path End-to-
 - [x] The host retained Basilica’s original Helminth Hatchery roll through both bosses. Threshold, Terminal Lucidity and Hatchery each loaded with four clears.
 - [x] The host logged no new workshop portal after Providence. The Primordial Teleporter led to Commencement with five clears. Both players visited every gameplay destination and damaged Mithrix. The game recorded the kill and the main ending.
 - [x] Both players used N’Tormat and collected Pages in every run. Neither collected a Hex. In the winning run Huntress collected four Pages and a Vile Censer. Bandit collected six Pages, a Stained Scimitar and an Earthbound Vessel. The totals match one Harvester item apiece, though the report cannot identify individual pickup sources.
-- [ ] Confirm guest shrine visuals, shared Wake progress and payout, door collision, reward distribution and absence of the workshop portal with the players.
+- [x] Both players saw the correct Shrine of Descent model and the same Wake progress.
+- [x] Both Harvester phases appeared normal and the Providence door opened correctly for both players.
+- [x] Neither player noticed issues with items, portals or visibility.
+- [ ] Verify the exact Wake payout, Harvester pickup distribution, doorway collision for each player and absence of the workshop portal after Providence.
 
-**Investigate the phase transition.** Run 3 logged an `ArgumentOutOfRangeException` in `ReaperSpawnSecondPhase.OnEnter` at `IL_008E`. The installed game iterates from the last team member and increments the index. The Harvester rewards appeared in the trace and the party reached Providence. Check what each player saw and reproduce before changing the encounter.
+**Harvester phase transition.** Run 3 logged an `ArgumentOutOfRangeException` in `ReaperSpawnSecondPhase.OnEnter` at `IL_008E`. The installed game iterates from the last team member and increments the index. The Harvester rewards appeared in the trace and the party reached Providence. Neither player noticed a problem during the transition. Keep this as a diagnostic note unless a gameplay issue surfaces.
 
 #### First playtest pass (0.13.0)
 
