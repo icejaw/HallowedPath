@@ -1,9 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Reflection.Emit;
-using HarmonyLib;
 using RoR2;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -30,7 +26,6 @@ public sealed partial class Plugin
         {
             InstallGrantGuards();
             Patch(typeof(ShopTerminalBehavior), nameof(ShopTerminalBehavior.Start), nameof(HideReincarnationCauldron));
-            Patch(typeof(Util), nameof(Util.HasCollectedBook), nameof(SkipReincarnationRequirement), transpiler: true);
             Patch(typeof(SolusWebMissionController), nameof(SolusWebMissionController.SpawnExitPortal),
                 nameof(OnSolusExit), postfix: true);
             Patch(typeof(SceneExitController), nameof(SceneExitController.Begin), nameof(AllowShortcutExit));
@@ -55,30 +50,6 @@ public sealed partial class Plugin
         __instance.gameObject.SetActive(false);
         return false;
     }
-
-    // HasCollectedBook caches lists shared across runs. Only waive this page
-    // during its inventory checks, without changing the catalog or cache.
-    private static IEnumerable<CodeInstruction> SkipReincarnationRequirement(IEnumerable<CodeInstruction> instructions)
-    {
-        var count = AccessTools.DeclaredMethod(typeof(Inventory), nameof(Inventory.GetItemCountPermanent),
-            new[] { typeof(ItemDef) });
-        var replacement = AccessTools.DeclaredMethod(typeof(Plugin), nameof(BookPageCount));
-        int matches = 0;
-        foreach (var instruction in instructions)
-        {
-            if (instruction.opcode == OpCodes.Callvirt && instruction.operand is MethodInfo method && method == count)
-            {
-                instruction.opcode = OpCodes.Call;
-                instruction.operand = replacement;
-                matches++;
-            }
-            yield return instruction;
-        }
-        if (matches != 2) throw new MissingMethodException("Unrecognized N'Tormat completion check.");
-    }
-
-    private static int BookPageCount(Inventory inventory, ItemDef page) =>
-        ShortcutsActive && IsReincarnation(page) ? 1 : inventory.GetItemCountPermanent(page);
 
     private void ResetShortcutStage()
     {

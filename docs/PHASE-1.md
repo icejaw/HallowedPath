@@ -57,7 +57,8 @@ Both shortcuts bypassed the Stage 4 Ritual Portal and the game's Stage 5 roll.
 See the [playtest steps](../README.md#boss-exits-playtest) for the remaining checks.
 
 - [x] Verify that the Stage 4 Ritual Portal preserves the original Stage 5 destination through the hidden realms. The [online playtest](#online-two-player-playtest-0140) returned the party to Helminth Hatchery.
-- [ ] After the final Harvester phase, preserve normal victory bookkeeping, the Fallen Acolyte interaction and the Mortal Portal. Trigger the existing door sequence once. No Page, sacrifice, revival or complete book should be required.
+- [ ] After the final Harvester phase, preserve normal victory bookkeeping, the Fallen Acolyte interaction and the Mortal Portal. Trigger the existing door sequence once. No Page, sacrifice or revival should be required.
+- [ ] **0.14.1** — After defeating the Anima Harvester, check that both players see “Return to the Mortal Plane or...” even with no Pages.
 - [ ] Verify the collision disappears and the portal is usable on the host and client. Confirm reviving the Fallen Acolyte still works independently.
 - [ ] In Terminal Lucidity preserve the victory event, Echoing Essence, arena cleanup and completion flag. Change the exit to continue to the saved Stage 5 destination. Remove misleading moon or loop choices at this exit.
 - [ ] Count Stage 4 exactly once. Keep the stage clear count at four on the first loop through both hidden realms and on arrival in Stage 5. Preserve elapsed time and ordinary difficulty scaling.
@@ -181,7 +182,7 @@ original model in place. Other sources of Pages are unchanged.
 - [x] **0.9.1 solo playtest** — After `hp_solus hatchery` and a Solus Heart kill, the Ritual Portal appeared by the Logbook and took the player to Soulbound Threshold. The host log showed four clears on both sides and Helminth Hatchery as the saved return.
 - [x] **0.9.1 workshop and Moon** — In the same run, the player defeated the Anima Harvester and took the Mortal Portal to Helminth Hatchery with four clears. The workshop portal remained available and led to Terminal Lucidity. After Providence, the original lunar teleporter took the player to Commencement. The host log showed `cleared=5 loop=1` on entry to both Terminal Lucidity and Commencement.
 - [x] **0.9.3 workshop after Providence** — With `hp_threshold hatchery`, the host log confirmed the Harvester door led to Providence, then the Mortal Portal returned the player to Helminth Hatchery after defeating Providence with `cleared=4 loop=0`. The player confirmed the workshop portal stayed closed after the Hatchery teleporter boss died.
-- [ ] Check that the Reincarnation cauldrons are absent and that N'Tormat can be completed without that Page. Disable `BossShortcuts` and verify the original Page and shops return.
+- [ ] Check that the Reincarnation cauldrons are absent. Disable `BossShortcuts` and verify the original Page and shops return.
 - [ ] From an ordinary Hatchery arrival, defeat the teleporter boss. Check the workbench portal and the normal Hatchery exit on separate runs.
 - [ ] **0.9.2** — Check that the Logbook portal appears 14 seconds after the ordinary portal opens without a chat announcement. Check Logbook access and compare the normal exit to the Mortal Portal after either boss.
 - [ ] Defeat only the Harvester, then loop. Check the Logbook portal stays closed and the workshop portal is available. Reverse the kills and check the opposite. Defeat both to block both. Start a new run to restore both.
@@ -235,7 +236,7 @@ Three runs on December 27, 2026 in one host session on the Hallowed Path End-to-
 | Force Caverns and take Mortal Portal | Basilica → Threshold → Stage 5 |
 | Force Quagmire and defeat Providence | Basilica → Threshold → Terminal Lucidity → Stage 5 |
 | Force Caverns and defeat Providence | Same progression, exactly one reward sequence |
-| Harvester dies with incomplete book | Both exits accessible. Acolyte can still be revived. |
+| Harvester defeated without Pages | Both exits accessible. Acolyte can still be revived. |
 | Blue Portal during the branch | Bazaar resumes ordinary progression. No stale Ritual Portal or Hallowed Seer offer. |
 | Seekers of the Storm disabled | Helminth Hatchery never selected |
 | Two-player host and client | Same choice, visible door state, functional exits, no duplicate spawn or reward |

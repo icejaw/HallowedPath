@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.14.0 · Peace Flowers**
+**0.14.1 · Anima Harvester objective**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -25,8 +25,9 @@ and ends the branch. The later Ritual Portals require no further trials.
 
 Defeat the Anima Harvester to open the door to Echo of Providence.
 The Mortal Portal before or after Providence leads to the same Stage 5
-that the Basilica teleporter offered. No sacrifice or complete book is
-required. The Primordial Teleporter still offers the moon or a loop.
+that the Basilica teleporter offered. The objective reads “Return to the
+Mortal Plane or...” regardless of which Pages the team has. No sacrifice
+is required. The Primordial Teleporter still offers the moon or a loop.
 
 ## Ritual Gongs
 
@@ -60,8 +61,8 @@ Existing free Page pickups are unchanged.
 
 ## Boss shortcuts
 
-Reincarnation no longer drops or counts toward completing N'Tormat. Its
-dedicated cauldrons are hidden. Two optional Ritual Portals now open
+Reincarnation no longer drops and its dedicated cauldrons are hidden.
+Two optional Ritual Portals now open
 without a Page or sacrifice. The regular exits stay available.
 Both shortcuts and the Harvester door open without chat announcements.
 
@@ -125,7 +126,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.14.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.14.1.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -210,7 +211,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.14.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.14.1 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

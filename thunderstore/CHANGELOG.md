@@ -1,3 +1,8 @@
+# 0.14.1
+
+- Defeating the Anima Harvester now always shows the localized “Return to the Mortal Plane or...” objective with `BossExits` enabled. The team's Pages have no effect on the objective or the portal destination.
+- Removed the workaround that counted Reincarnation as collected.
+
 # 0.14.0
 
 - Depositing a Peace Flower at a Soul Conduit advances The Wake by 10 seconds per accepted flower with `StageTwoTrial` enabled. Healing and damage are unchanged.

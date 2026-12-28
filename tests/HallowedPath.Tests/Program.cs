@@ -235,10 +235,6 @@ Check(solusExit.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && i.Opera
       "Logbook portal uses its own 14-second delay");
 Check(InOrder(Target("RoR2.ShopTerminalBehavior", "Start"), "RoR2.ShopTerminalBehavior::GenerateNewPickupServer"),
       "Dedicated page shop can be disabled before generation");
-var completionCheck = Target("RoR2.Util", "HasCollectedBook", "RoR2.TeamIndex", "System.Boolean");
-Check(completionCheck?.Body.Instructions.Count(i => i.OpCode == OpCodes.Callvirt && i.Operand is MethodReference method &&
-      method.FullName == "System.Int32 RoR2.Inventory::GetItemCountPermanent(RoR2.ItemDef)") == 2,
-      "Both N'Tormat inventory checks are patchable");
 var createShortcut = entry.Methods.Single(m => m.Name == "CreateShortcut");
 Check(InOrder(createShortcut, "RoR2.Run::nextStageScene",
               "RoR2.CursedBookSacrificeZone::instanceList", "RoR2.SpawnCard::DoSpawn",
@@ -347,9 +343,25 @@ Check(!instructions.Any(i => i.OpCode == OpCodes.Stfld && i.Operand is FieldRefe
       "Progression never overwrites the ordinary teleporter destination");
 
 var complete = Target("RoR2.ChampRushMissionController", "CompleteReaperFight");
-Check(InOrder(complete, rush + "::SpawnCauldrons", "RoR2.PortalSpawner::AttemptSpawnPortalServer",
+Check(InOrder(complete, rush + "::SpawnCauldrons", rush + "::set_NetworkcompletionStatus",
+              "RoR2.PortalSpawner::AttemptSpawnPortalServer",
               "RoR2.ChampRushMissionController::onRitualCompletedWithReaperServer"),
       "Mortal Portal attempt precedes the Harvester completion callback");
+var status = game.GetType(rush)?.Properties.SingleOrDefault(p => p.Name == "NetworkcompletionStatus");
+Check(status?.SetMethod?.IsPublic == true && status.PropertyType.Resolve().Fields.Any(f => f.Name == "Bonus") &&
+      InOrder(status.SetMethod, "UnityEngine.Networking.NetworkBehaviour::SetSyncVarEnum"),
+      "The host can replicate the Bonus completion status");
+Check(Target(rush + "/ChampRushExitBonus", ".ctor")?.Body.Instructions.Any(i =>
+      i.Operand as string == "OBJECTIVE_CHAMPRUSH_EXIT2") == true, "Bonus uses the localized alternate exit objective");
+var objective = entry.Methods.Single(m => m.Name == "ShowHarvesterExitObjective");
+Check(InOrder(ritualComplete, "UnityEngine.Networking.NetworkServer::get_active",
+              "HallowedPath.Plugin::ShowHarvesterExitObjective", "RoR2.ChampRushOrbController::OpenPortal") &&
+      objective.Body.Instructions.Any(i => i.Operand as string == "NetworkcompletionStatus") &&
+      objective.Body.Instructions.Any(i => i.Operand as string == "Bonus") &&
+      InOrder(objective, "System.Enum::Parse", "System.Reflection.PropertyInfo::SetValue"),
+      "Harvester victory selects the alternate objective before the optional door sequence");
+Check(!instructions.Any(i => i.Operand as string == "HasCollectedBook" ||
+      i.Operand is MethodReference { Name: "HasCollectedBook" }), "Keep the global book check untouched");
 var open = Target("RoR2.ChampRushOrbController", "OpenPortal", "System.Boolean");
 Check(InOrder(open, "EntityStates.ChampRush.SpawnOrb.FinishOpenDoor::.ctor",
              "RoR2.EntityStateMachine::SetNextState"), "Orb dispatches the open-door state");

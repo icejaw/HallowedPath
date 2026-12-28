@@ -16,7 +16,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.14.0";
+    public const string PluginVersion = "0.14.1";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -268,12 +268,30 @@ public sealed partial class Plugin : BaseUnityPlugin
         if (trace && NetworkServer.active) Logger.LogInfo($"Soul-binding Trial overcharge active={overcharging}");
     }
 
+    private void ShowHarvesterExitObjective(ChampRushMissionController mission)
+    {
+        // The game selects the exit objective before raising the Harvester event.
+        // Its enum is private. Use the public sync property so each peer localizes EXIT2.
+        try
+        {
+            var status = typeof(ChampRushMissionController).GetProperty("NetworkcompletionStatus")
+                ?? throw new MissingMemberException("Harvester completion status unavailable.");
+            status.SetValue(mission, Enum.Parse(status.PropertyType, "Bonus"));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning($"Could not update the Harvester exit objective. {ex}");
+        }
+    }
+
     private void OnRitualComplete()
     {
-        if (active && NetworkServer.active) route.HarvesterDefeated = true;
+        if (!active || !NetworkServer.active) return;
+        route.HarvesterDefeated = true;
         if (trace) Logger.LogInfo("Anima Harvester ritual completed.");
-        if (!active || !NetworkServer.active || !returnStage || route.Current != BossRoute.Phase.Harvester) return;
         var mission = ChampRushMissionController.instance;
+        if (mission) ShowHarvesterExitObjective(mission);
+        if (!returnStage || route.Current != BossRoute.Phase.Harvester) return;
         if (!mission || !mission.orbController || !mission.orbController.orbMover ||
             !mission.explodingDoorStateMachine || !mission.orbOpenDoorPosition)
         {
