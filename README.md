@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.13.0 · The Wake and Lesser Catastrophes**
+**0.14.0 · Peace Flowers**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -41,6 +41,12 @@ stages. Tenebrous Quagmire and Damp Caverns each guarantee it on Stage 3.
 Other Hallowed Concepts stages keep their normal spawn rules.
 Start the event at the Ancient Sepulcher or skip it. Both stage exits
 remain available after the teleporter event.
+
+Each Peace Flower deposited at a Soul Conduit advances The Wake by
+**10 seconds** at the current charge rate. The normal heal and damage
+still apply. The host advances the shared meter once per deposit. The
+game handles the final tick and rewards. Picking flowers up gives no
+progress. This bonus follows `StageTwoTrial`.
 
 Collecting Pages no longer triggers Lesser Catastrophes on any stage
 with `StageTwoTrial` enabled. The Shrine of Descent still starts the
@@ -98,7 +104,7 @@ so duplicates are possible. You can collect them before taking either exit.
 - For MUL-T, Mercenary, Loader, Railgunner, Void Fiend and False Son,
   defeat Echo of Providence as the corresponding survivor to earn the
   former ten-Hex skin. You can leave through the Mortal Portal afterward.
-  Only the English challenge and Reliquary descriptions have been updated.
+  The challenge, Reliquary and Peace Flower text changes are English only.
 
 See [the Phase 1 plan](docs/PHASE-1.md) for the full planned route.
 
@@ -119,7 +125,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.13.0.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.14.0.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -204,7 +210,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.13.0 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.14.0 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

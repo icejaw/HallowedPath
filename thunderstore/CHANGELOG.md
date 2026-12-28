@@ -1,3 +1,8 @@
+# 0.14.0
+
+- Depositing a Peace Flower at a Soul Conduit advances The Wake by 10 seconds per accepted flower with `StageTwoTrial` enabled. Healing and damage are unchanged.
+- Updated the English Peace Flower descriptions and added donation progress to the host trace.
+
 # 0.13.0
 
 - Restricted The Wake to Hallowed Concepts stages. Tenebrous Quagmire and Damp Caverns still guarantee one Ancient Sepulcher on Stage 3.

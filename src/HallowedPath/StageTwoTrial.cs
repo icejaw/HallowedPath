@@ -37,6 +37,8 @@ public sealed partial class Plugin
             InstallInteractableFilter();
             Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(AllowWake));
             Patch(typeof(DLC4ProgressionController), "TrySpawnWake", nameof(EnsureBranchWake), postfix: true);
+            Patch(typeof(WakeController), nameof(WakeController.AddPeaceFlowers), nameof(AdvanceWake), postfix: true);
+            Patch(typeof(Language), nameof(Language.GetLocalizedStringByToken), nameof(DescribePeaceFlower), postfix: true);
             Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.Start), nameof(HideRitualGong));
             Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.InstantiatePrefab), nameof(HideRitualGong));
             trialInstalled = true;
@@ -155,6 +157,32 @@ public sealed partial class Plugin
         {
             plugin.Logger.LogWarning($"Could not place The Wake in {scene.cachedName}. {ex}");
         }
+    }
+
+    private const int SecondsPerFlower = 10;
+
+    // AddPeaceFlowers records the accepted count after the conduit applies its donation limit.
+    private static void AdvanceWake(WakeController __instance, int count, HoldoutZoneController ___holdoutZoneController)
+    {
+        if (!HostTrial || count <= 0 || __instance.missionStatus != WakeController.MissionStatus.InProgress) return;
+        var zone = ___holdoutZoneController;
+        if (!zone || !zone.isActiveAndEnabled || zone.isFullyCharged || !(zone.currentChargeRateServer > 0f)) return;
+
+        // RaiseCharge takes an absolute target and leaves the final tick to the normal success path.
+        float before = zone.charge;
+        zone.RaiseCharge(before + zone.currentChargeRateServer * SecondsPerFlower * count);
+        if (instance!.trace)
+            instance.Logger.LogInfo($"Wake donation. flowers={count} charge={before:F4}->{zone.charge:F4}");
+    }
+
+    private static void DescribePeaceFlower(Language __instance, string token, ref string __result)
+    {
+        if (token is not ("ITEM_HELPWAKE_PICKUP" or "ITEM_HELPWAKE_DESC" or "INSPECT_HELPWAKE_DESCRIPTION") ||
+            __instance.name != "en" || instance is not { trialEnabled: true }) return;
+
+        if (token == "INSPECT_HELPWAKE_DESCRIPTION")
+            __result = "Deposit a Peace Flower at a Soul Conduit to heal it and damage nearby enemies.";
+        __result += $" Each deposited flower advances The Wake by <style=cIsUtility>{SecondsPerFlower} seconds</style>.";
     }
 
     private void ResetTrial()

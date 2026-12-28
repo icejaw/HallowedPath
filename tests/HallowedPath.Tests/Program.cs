@@ -272,6 +272,32 @@ Check(InOrder(wakeHook, "HallowedPath.Plugin::get_HostTrial", "RoR2.Run::get_sta
               "HallowedPath.TrialRoute::IsBranch", "RoR2.WakeController::get_instance",
               progression + "::wakeSpawnCard", "RoR2.DirectorCore::TrySpawnObject"),
       "Check host, stage, branch and existing Wake before placing an altar");
+const string wake = "RoR2.WakeController";
+const string zone = "RoR2.HoldoutZoneController";
+var deposit = Target("RoR2.WakeDonationController", "DonatePeaceFlowersServer", "RoR2.Interactor");
+var flowers = Target(wake, "AddPeaceFlowers", "System.Int32");
+var advance = entry.Methods.Single(m => m.Name == "AdvanceWake");
+Check(InOrder(deposit, "RoR2.WakeDonationController::donationLimit", "UnityEngine.Mathf::Min",
+              wake + "::AddPeaceFlowers", "RoR2.Inventory::RemoveItemRented") &&
+      InOrder(flowers, wake + "::get_flowersDonated", wake + "::set_flowersDonated"),
+      "Conduit records the accepted flower count after applying its donation limit");
+Check(flowers?.Parameters.Single().Name == "count" &&
+      advance.Parameters.Any(p => p.Name == "___holdoutZoneController" && p.ParameterType.FullName == zone) &&
+      InOrder(Target(wake, "get_progress01"), wake + "::holdoutZoneController", zone + "::get_charge"),
+      "Donation hook uses the same holdout as the Wake objective");
+Check(advance.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && i.Operand is 10f) &&
+      advance.Body.Instructions.Count(i => i.OpCode == OpCodes.Mul) == 2 &&
+      advance.Body.Instructions.Any(i => i.OpCode == OpCodes.Add),
+      "Donation adds ten seconds of the current rate per accepted flower to existing progress");
+Check(InOrder(advance, "HallowedPath.Plugin::get_HostTrial", wake + "::get_missionStatus",
+              zone + "::get_currentChargeRateServer", zone + "::get_charge", zone + "::RaiseCharge") &&
+      advance.Body.Instructions.Count(i => i.Operand is MethodReference { Name: "RaiseCharge" }) == 1 &&
+      !InOrder(advance, zone + "::FullyChargeHoldoutZone"),
+      "Only the host advances the active Wake once per donation without forcing completion");
+Check(InOrder(Target(zone, "RaiseCharge", "System.Single"), zone + "::maxCharge", zone + "::get_charge",
+              "UnityEngine.Mathf::Max", "UnityEngine.Mathf::Min", zone + "::set_charge") &&
+      InOrder(Target(zone, "set_charge", "System.Single"), zone + "::set_Network_charge"),
+      "RaiseCharge clamps the absolute target and updates the networked meter");
 const string provider = "RoR2.DLC4CatastropheProvider";
 const string teleporterStates = "EntityStates.TeleporterCatastrophe.DLC4.Teleporter.";
 Check(InOrder(Target("RoR2.DLC4ProgressionController", "TrySpawnShrineCatastrophe", "RoR2.SceneDirector"),

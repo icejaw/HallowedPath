@@ -107,6 +107,12 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [ ] **0.10.1** — Check for a single localized Ritual Portal announcement after each successful Stage 2, 3 and 4 charge on the path.
 - [ ] Use `hp_stage2 quagmire` and `hp_stage2 caverns` to test each route through the shrine. Check the chosen destination, ordinary exit and trial rewards.
 
+#### Peace Flowers (0.14.0)
+
+- [x] Advance the shared Wake meter by 10 seconds per Peace Flower accepted at a Soul Conduit. Keep the native healing, blast and completion logic.
+- [ ] Check one deposit from the guest and one from the host. On the normal 105-second meter, expect about 9.5 percentage points per flower on both screens. Compare the host's `Wake donation` lines with flowers spent.
+- [ ] Verify pickup alone gives no progress, a late donation finishes through normal charging with one payout, and the teleporter remains unaffected.
+
 #### The Wake and Lesser Catastrophes (0.13.0)
 
 - [x] Skip The Wake on non-DLC4 stages. Retain the Stage 3 guarantee and native rules on other DLC4 stages.
