@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.3 · Bazaar gong**
+**0.15.4 · Bazaar test command**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -129,6 +129,14 @@ Start a fresh solo or hosted Classic or Eclipse run with normal stage order,
 Hallowed Concepts and `BossExits` enabled. Wait for everyone to spawn on
 Stage 1. Before activating the teleporter, open the console with **Left Ctrl +
 Left Alt + backtick** and enter one command as host.
+
+### Test the Bazaar gong
+
+With `StageTwoTrial` enabled, enter `hp_bazaar` to visit the Bazaar Between
+Time with two stage clears. The command leaves gear, level and time alone.
+Hit the gong with a strong attack, then keep firing. Listen for one deep
+strike on each PC with no repeated clinks. The regular exit and Seers
+offer Stage 3 as usual. The Ritual Portal leads to Quagmire or Caverns.
 
 ### Skip to Stage 2
 

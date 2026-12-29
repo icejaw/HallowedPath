@@ -16,6 +16,9 @@ internal static class DebugCommands
     private const string StageTwoUsage = "hp_stage2 [quagmire|caverns] — host only, from a fresh Stage 1. " +
                                          "Enter Stage 2 and optionally choose its Ritual Portal destination.";
 
+    private const string BazaarUsage = "hp_bazaar — host only, from a fresh Stage 1. " +
+                                       "Enter the Bazaar Between Time after two clears to test the gong.";
+
     private const string StageThreeUsage = "hp_stage3 <quagmire|caverns> — host only, from a fresh Stage 1. " +
                                            "Enter the chosen Hallowed stage with a Stage 3 build.";
 
@@ -49,6 +52,53 @@ internal static class DebugCommands
         if (args.Count > 0 && !PrepareBranch(args, run, false, out _)) return;
         stage.BeginAdvanceStage(next);
         Debug.Log($"HallowedPath test: entering Stage 2, scene={next.cachedName}.");
+    }
+
+    [ConCommand(commandName = "hp_bazaar", flags = ConVarFlags.None, helpText = BazaarUsage)]
+    private static void SkipToBazaar(ConCommandArgs args)
+    {
+        if (!CanSkip(args, "hp_bazaar", out var run, out var stage, out _)) return;
+        if (args.Count != 0)
+        {
+            Debug.Log(BazaarUsage);
+            return;
+        }
+        if (!Plugin.HostTrial)
+        {
+            Debug.Log("Enable StageTwoTrial and restart before using hp_bazaar.");
+            return;
+        }
+
+        var bazaar = SceneCatalog.GetSceneDefFromSceneName(TrialRoute.Bazaar);
+        var stageTwo = run.nextStageScene;
+        if (!bazaar || !run.CanPickStage(bazaar) || !stageTwo || stageTwo.stageOrder != 2)
+        {
+            Debug.Log("Bazaar or Stage 2 destination unavailable. Wait for Stage 1 to finish loading.");
+            return;
+        }
+
+        // The Bazaar exit and Seers use the next stage saved by the skipped teleporter.
+        var choices = new WeightedSelection<SceneDef>();
+        stageTwo.AddDestinationsToWeightedSelection(choices, run.CanPickStage);
+        if (choices.Count == 0)
+        {
+            Debug.Log("No eligible Stage 3 destination for the Bazaar exit.");
+            return;
+        }
+        run.PickNextStageScene(choices);
+        var next = run.nextStageScene;
+        if (!next || next.sceneType != SceneType.Stage || next.stageOrder != 3 ||
+            next.preventStageAdvanceCounter || !run.CanPickStage(next) || TrialRoute.IsHallowedStage(next.cachedName))
+        {
+            run.nextStageScene = stageTwo;
+            Debug.Log("The Bazaar needs an ordinary Stage 3 destination.");
+            return;
+        }
+
+        // Leaving Stage 1 adds the second clear. Normal Bazaar arrival supplies the gong.
+        run.NetworkstageClearCount = 1;
+        stage.BeginAdvanceStage(bazaar);
+        Debug.Log($"HallowedPath test: entering the Bazaar, regular exit={next.cachedName}.");
     }
 
     [ConCommand(commandName = "hp_stage3", flags = ConVarFlags.None, helpText = StageThreeUsage)]

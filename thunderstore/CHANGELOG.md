@@ -1,3 +1,7 @@
+# 0.15.4
+
+- Added `hp_bazaar` for testing the gong. Run it as host on a fresh Stage 1 to visit the Bazaar with two clears and the usual Stage 3 exits.
+
 # 0.15.3
 
 - The Bazaar gong now rings once when it opens the Ritual Portal. Rapid hits and simultaneous attacks no longer stack metal clinks or restart the sound. The gong uses the game’s sound effects volume.

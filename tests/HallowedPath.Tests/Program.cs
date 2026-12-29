@@ -492,6 +492,19 @@ foreach (var (method, name, scene) in new[]
           $"{name} uses the shared test build for {scene}");
 }
 var stageTwoCommand = LocalCommand("SkipToStageTwo", "hp_stage2");
+var bazaarCommand = LocalCommand("SkipToBazaar", "hp_bazaar");
+Check(InOrder(bazaarCommand, commands + "::CanSkip", "HallowedPath.Plugin::get_HostTrial",
+              "RoR2.SceneCatalog::GetSceneDefFromSceneName", "RoR2.Run::nextStageScene",
+              "RoR2.SceneDef::AddDestinationsToWeightedSelection", "RoR2.Run::PickNextStageScene",
+              "HallowedPath.TrialRoute::IsHallowedStage", "RoR2.Run::set_NetworkstageClearCount",
+              "RoR2.Stage::BeginAdvanceStage") &&
+      bazaarCommand?.Body.Instructions.Any(i => i.Operand as string == HallowedPath.TrialRoute.Bazaar) == true,
+      "Bazaar test rolls and validates the ordinary exit before changing progress or travelling");
+Check(bazaarCommand?.Body.Instructions.Single(i => i.Operand is MethodReference
+          { Name: "set_NetworkstageClearCount" }).Previous.OpCode == OpCodes.Ldc_I4_1 &&
+      bazaarCommand.Body.Instructions.All(i => i.Operand is not MethodReference
+          { Name: "GiveStageThreeBuild" or "GiveBuild" or "PlaySound" or "PrepareBranchTest" }),
+      "Leaving Stage 1 supplies the second clear without a build, forced branch or sound");
 var stageThreeCommand = LocalCommand("SkipToStageThree", "hp_stage3");
 Check(InOrder(stageThreeCommand, commands + "::CanSkip", "HallowedPath.Plugin::get_HostTrial",
               commands + "::PrepareBranch", "RoR2.Run::set_NetworkstageClearCount", "RoR2.Run::SetRunStopwatch",
@@ -528,10 +541,14 @@ var gameCalls = plugin.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBod
         .Select(i => (Caller: m, Name: ((MethodReference)i.Operand).Name))).ToArray();
 Check(!gameCalls.Any(c => c.Name is "CompleteReaperFight" or "AdvanceStage"),
       "Never repeat fight completion or bypass Stage travel");
-Check(gameCalls.Where(c => c.Name == "BeginAdvanceStage").All(c => c.Caller == buildCommand || c.Caller == stageTwoCommand || c.Caller == stageThreeCommand),
+Check(gameCalls.Where(c => c.Name == "BeginAdvanceStage").All(c => c.Caller == buildCommand || c.Caller == stageTwoCommand ||
+    c.Caller == stageThreeCommand || c.Caller == bazaarCommand),
       "Only debug commands can skip stages");
-Check(gameCalls.Where(c => c.Name is "set_NetworkstageClearCount" or "SetTeamLevel" or "SetRunStopwatch")
-               .All(c => c.Caller == buildCommand || c.Caller == stageThreeCommand), "Only geared test commands can set run progress");
+Check(gameCalls.Where(c => c.Name == "set_NetworkstageClearCount")
+               .All(c => c.Caller == buildCommand || c.Caller == stageThreeCommand || c.Caller == bazaarCommand),
+      "Only debug skips past Stage 2 can set the clear count");
+Check(gameCalls.Where(c => c.Name is "SetTeamLevel" or "SetRunStopwatch")
+               .All(c => c.Caller == buildCommand || c.Caller == stageThreeCommand), "Only geared test commands can set level and time");
 foreach (var member in plugin.GetMemberReferences().Where(m => m.DeclaringType.Scope.Name == "RoR2"))
 {
     Check(member switch
