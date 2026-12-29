@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.0 · Bazaar Between Time**
+**0.15.1 · Bazaar Between Time**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -46,7 +46,8 @@ path from there. Ordinary teleporter rolls still exclude those stages.
 Defeating **either** the Anima Harvester or Providence retires the gong for
 the rest of the run, including later loops. Seers can still offer those
 stages, but visiting one no longer opens a route to the bosses. With
-`StageTwoTrial` enabled, gongs are absent everywhere else.
+`StageTwoTrial` enabled, gongs are absent everywhere else. On Bazaar visits
+without a gong, the platform and both braziers are absent too.
 
 ## The Wake and Concept Reliquaries
 

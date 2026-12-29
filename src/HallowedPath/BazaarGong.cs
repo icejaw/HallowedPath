@@ -28,8 +28,17 @@ public sealed partial class Plugin
     private static bool InBazaar => instance is { trialEnabled: true } &&
         SceneCatalog.GetSceneDefForCurrentScene()?.cachedName == TrialRoute.Bazaar;
 
-    // The pedestal is local scenery. Keep it hidden on guests until the host's
-    // networked gong arrives, whichever object initializes first.
+    // The Bazaar's expansion switch owns a dedicated area containing the
+    // platform, both braziers and the spawner. Hide their colliders and effects
+    // together. Fall back to just the spawner if the scene layout changes.
+    private static UnityEngine.GameObject BazaarGongArea(InstantiatePrefabBehavior spawner)
+    {
+        var area = spawner.transform.parent;
+        return area && area.name == "ConditionalArea" && area.parent && area.parent.name == "HOLDER: TrialGong"
+            ? area.gameObject : spawner.gameObject;
+    }
+
+    // On guests the replicated gong can arrive before or after the local spawner.
     private static bool HideRitualGong(InstantiatePrefabBehavior __instance)
     {
         if (instance is not { trialEnabled: true } plugin || !__instance.prefab ||
@@ -39,7 +48,8 @@ public sealed partial class Plugin
         {
             if (plugin.spawningGong && __instance == plugin.bazaarSpawner) return true;
             plugin.bazaarSpawner = __instance;
-            if (plugin.bazaarGong) return false;
+            BazaarGongArea(__instance).SetActive(plugin.bazaarGong);
+            return false;
         }
         __instance.gameObject.SetActive(false);
         return false;
@@ -73,8 +83,8 @@ public sealed partial class Plugin
         try
         {
             spawningGong = true;
-            bazaarSpawner!.gameObject.SetActive(true);
-            bazaarSpawner.InstantiatePrefab();
+            BazaarGongArea(bazaarSpawner!).SetActive(true);
+            bazaarSpawner!.InstantiatePrefab();
             if (!bazaarGong) Logger.LogWarning("The Bazaar gong did not spawn. Keeping the regular exit.");
             else if (trace) Logger.LogInfo($"Bazaar gong ready. target={target.cachedName} cleared={Run.instance.stageClearCountInCurrentLoop}");
         }
@@ -85,7 +95,7 @@ public sealed partial class Plugin
         finally
         {
             spawningGong = false;
-            if (!bazaarGong && bazaarSpawner) bazaarSpawner!.gameObject.SetActive(false);
+            if (!bazaarGong && bazaarSpawner) BazaarGongArea(bazaarSpawner!).SetActive(false);
         }
     }
 
@@ -94,7 +104,7 @@ public sealed partial class Plugin
         if (!InBazaar) return;
         var plugin = instance!;
         plugin.bazaarGong = __instance;
-        if (plugin.bazaarSpawner) plugin.bazaarSpawner!.gameObject.SetActive(true);
+        if (plugin.bazaarSpawner) BazaarGongArea(plugin.bazaarSpawner!).SetActive(true);
         // Skip the Winnowing picker and timer. Keep the native hit detection,
         // sound, animation and replicated state machine.
         __instance.gongStateMachine.initialStateType = new SerializableEntityStateType(typeof(GongWaitForInteraction));

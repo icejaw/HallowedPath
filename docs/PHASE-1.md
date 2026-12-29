@@ -128,7 +128,9 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 #### Bazaar gong and Seers (0.15.0)
 
 - [x] Keep Ritual Gongs and their bases off every other map. Reuse the Bazaar gong and the native Ritual Portal. Keep the normal exit available and leave Seer selection to the game.
-- [ ] Visit after Stage 1 and confirm the gong and base are absent. Use a Blue Portal after an ordinary Stage 2, 3 or 4 and confirm one gong opens a single portal to the matching destination without another stage increment.
+- [ ] **0.15.1** · Visit after Stage 1 and again after either boss dies. Check on both PCs that the platform, collision, braziers, flames and lights are gone with the gong.
+- [ ] **0.15.1** · On an eligible visit, check that both PCs have a solid platform and two lit braziers. Ring the gong and verify that the platform remains under the players and portal.
+- [ ] Use a Blue Portal after an ordinary Stage 2, 3 or 4 and confirm one gong opens a single portal to the matching destination without another stage increment.
 - [ ] Use `hp_stage2 caverns`, complete the trial and visit the Bazaar. Check that the gong still leads to Damp Caverns. Repeat from Quagmire or Caverns to Basilica.
 - [x] Resume the path after Basilica using the Bazaar gong. The [0.15.0 co-op run](#online-two-player-playtest-0150) reached Soulbound Threshold through one Ritual Portal, defeated Providence and returned to the original Stage 5 with four clears.
 - [ ] Use an ordinary exit after ringing the gong. Check for no forced detour. On a separate visit, select a Hallowed Seer destination and verify its next Ritual Portal.
@@ -206,7 +208,7 @@ December 28, 2026 · Hallowed Path End-to-End · Evidence from the host log and 
 - [x] On Siphoned Forest, the host registered Mountain Shrine `-49910`, started its clench on purchase and logged completion for the same shrine. The same sequence completed for shrine `-1511152` on Lurid Basilica. These covered the sandy and standard hand meshes. No MountainClench error appeared.
 - [ ] Confirm the pedestal, clench, lightning and final pose on both screens.
 - [x] After Stage 1, the host logged no gong offer and no Ritual Portal in the Bazaar. The regular exit preserved one clear.
-- [ ] Confirm the absence of both gong and pedestal on both screens after Stage 1.
+- [x] **0.15.0 issue reproduced** · A player saw the empty platform and both braziers on a Bazaar visit without a gong. The original hook hid only the spawner and its base.
 - [x] The Stage 2 trial armed with Page rewards enabled. The host offered Iron Alluvium and Damp Caverns. The Ritual Portal took the party to Caverns with two clears. The mod placed The Wake and selected Basilica as the next Ritual Portal destination.
 - [x] Four Peace Flowers advanced The Wake in Caverns. The first three each added 9.52 percentage points. The last raised charge from 90.05% to 99.50%, leaving the final tick to the game.
 - [ ] Verify the Wake payout and identify which players donated.

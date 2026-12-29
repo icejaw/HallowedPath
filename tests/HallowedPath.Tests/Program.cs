@@ -198,6 +198,22 @@ Check(entry.Methods.Single(m => m.Name == "InstallBazaarGong").Body.Instructions
           get.GenericArguments.Single().FullName == "RoR2.TrialGongInteraction") &&
       !InOrder(gong, "UnityEngine.Networking.NetworkServer::get_active"),
       "Both hooks suppress only Ritual Gong spawners on every peer");
+var area = entry.Methods.Single(m => m.Name == "BazaarGongArea");
+Check(InOrder(area, "UnityEngine.Transform::get_parent", "UnityEngine.Object::get_name",
+              "UnityEngine.Transform::get_parent", "UnityEngine.Object::get_name") &&
+      area.Body.Instructions.Any(i => i.Operand as string == "ConditionalArea") &&
+      area.Body.Instructions.Any(i => i.Operand as string == "HOLDER: TrialGong"),
+      "Only the Bazaar gong's dedicated scenery group can replace the spawner");
+Check(InOrder(gong, "HallowedPath.Plugin::get_InBazaar", "HallowedPath.Plugin::BazaarGongArea", "HallowedPath.Plugin::bazaarGong",
+              "UnityEngine.GameObject::SetActive") &&
+      InOrder(entry.Methods.Single(m => m.Name == "ConfigureBazaarGong"), "HallowedPath.Plugin::BazaarGongArea",
+              "UnityEngine.GameObject::SetActive", "UnityEngine.Networking.NetworkServer::get_active"),
+      "Both guest initialization orders synchronize scenery with the networked gong");
+var spawnGong = entry.NestedTypes.Single(t => t.Name.StartsWith("<SpawnBazaarGong>"))
+    .Methods.Single(m => m.Name == "MoveNext");
+Check(InOrder(spawnGong, "HallowedPath.Plugin::BazaarGongArea", "UnityEngine.GameObject::SetActive", spawner + "::InstantiatePrefab",
+              "HallowedPath.Plugin::BazaarGongArea", "UnityEngine.GameObject::SetActive"),
+      "Host restores the full platform before spawning and hides it on failure");
 const string interaction = "RoR2.TrialGongInteraction";
 const string gongStates = "EntityStates.Interactables.TrialGong.";
 Check(InOrder(Target(interaction, "Awake"), interaction + "::set_gongStateMachine") &&

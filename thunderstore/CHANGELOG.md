@@ -1,3 +1,7 @@
+# 0.15.1
+
+- Hide the Bazaar platform, both braziers and their collision when the Ritual Gong is unavailable. The platform stays in place after the gong rings so the party can use the portal.
+
 # 0.15.0
 
 - The Ritual Gong returns in the Bazaar Between Time after Stage 2, 3 or 4. Ring it to start or resume the Hallowed path without losing the regular exit. The Bazaar preserves the trial’s branch and the Stage 5 roll.
