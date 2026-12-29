@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.15.2 · Concept Reliquaries**
+**0.15.3 · Bazaar gong**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -50,6 +50,8 @@ the rest of the run, including later loops. Seers can still offer those
 stages, but visiting one no longer opens a route to the bosses. With
 `StageTwoTrial` enabled, gongs are absent everywhere else. On Bazaar visits
 without a gong, the platform and both braziers are absent too.
+The first strike that opens the portal sounds one deep gong for the party.
+Further hits stay silent until the next eligible Bazaar visit.
 
 ## The Wake and Concept Reliquaries
 
@@ -142,7 +144,12 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.15.2.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.15.3.zip`. It does not install or publish the mod.
+
+The DLL embeds `BazaarGong.bnk`. To replace its sound, run
+`python3 scripts/gong_bank.py Bazaar-Gong-Heavy.wav` with a stereo 48 kHz,
+16-bit PCM WAV and rebuild. The bank targets Wwise format 150.
+
 To run verification alone after restore, use
 
 ```sh
@@ -227,7 +234,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.15.2 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.15.3 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

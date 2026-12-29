@@ -22,6 +22,7 @@ public sealed partial class Plugin
         Patch(typeof(TrialGongInteraction), nameof(TrialGongInteraction.GetInteractability), nameof(BazaarInteractability));
         Patch(typeof(GongWaitForInteraction), nameof(GongWaitForInteraction.GetContextString), nameof(BazaarPrompt));
         Patch(typeof(GongRungState), nameof(GongRungState.OnEnter), nameof(PrepareGongPortal));
+        Patch(typeof(GongRungState), nameof(GongRungState.OnEnter), nameof(PlayBazaarGong), postfix: true);
         Patch(typeof(Language), nameof(Language.GetLocalizedStringByToken), nameof(DescribeBazaarGong), postfix: true);
     }
 
@@ -104,9 +105,10 @@ public sealed partial class Plugin
         if (!InBazaar) return;
         var plugin = instance!;
         plugin.bazaarGong = __instance;
+        plugin.ConfigureGongAudio(__instance);
         if (plugin.bazaarSpawner) BazaarGongArea(plugin.bazaarSpawner!).SetActive(true);
         // Skip the Winnowing picker and timer. Keep the native hit detection,
-        // sound, animation and replicated state machine.
+        // animation and replicated state machine.
         __instance.gongStateMachine.initialStateType = new SerializableEntityStateType(typeof(GongWaitForInteraction));
         if (!NetworkServer.active) return;
         __instance.Network_available = true;

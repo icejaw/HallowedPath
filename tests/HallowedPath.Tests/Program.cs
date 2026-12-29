@@ -245,6 +245,28 @@ Check(InOrder(Target(gongStates + "GongRungState", "OnEnter"),
               interaction + "::get_destinationSceneServer", "RoR2.DirectorCore::TrySpawnObject",
               "RoR2.SceneExitController::destinationScene", "RoR2.SceneExitController::useRunNextStageScene",
               interaction + "::set_portalConsumedServer"), "Native gong spawns one portal with an explicit target");
+var configureAudio = entry.Methods.Single(m => m.Name == "ConfigureGongAudio");
+var playGong = entry.Methods.Single(m => m.Name == "PlayBazaarGong");
+Check(InOrder(entry.Methods.Single(m => m.Name == "ConfigureBazaarGong"), "HallowedPath.Plugin::get_InBazaar",
+              "HallowedPath.Plugin::ConfigureGongAudio", "UnityEngine.Networking.NetworkServer::get_active") &&
+      new[] { "heavyStruckSound", "lightStruckSound" }.All(name => configureAudio.Body.Instructions.Any(i =>
+          i.OpCode == OpCodes.Stfld && i.Operand is FieldReference field && field.Name == name)),
+      "Replace both per-hit sounds on the Bazaar gong before the host-only setup");
+Check(InOrder(Target("RoR2.EntityStateMachine", "SetState", "EntityStates.EntityState"),
+              "EntityStates.EntityState::OnEnter", "RoR2.NetworkStateMachine::SendSetEntityState") &&
+      entry.Methods.Single(m => m.Name == "InstallBazaarGong").Body.Instructions.Any(i => i.Operand as string == playGong.Name) &&
+      InOrder(playGong, interaction + "::get_gongStateMachine", "HallowedPath.Plugin::gongPlayed",
+              "HallowedPath.Plugin::gongPlayed", "RoR2.Util::PlaySound"),
+      "Play once on replicated gong activation and guard before posting audio");
+var bank = plugin.Resources.OfType<EmbeddedResource>().Single(r => r.Name == "HallowedPath.BazaarGong.bnk").GetResourceData();
+var gongEventName = playGong.Body.Instructions.Single(i => i.OpCode == OpCodes.Ldstr &&
+    i.Operand is string name && name.StartsWith("Play_")).Operand.ToString()!;
+var eventId = gongEventName.ToLowerInvariant().Aggregate(2166136261u, (hash, ch) => unchecked(hash * 16777619u) ^ ch);
+Check(bank.AsSpan().StartsWith("BKHD"u8) && BitConverter.ToUInt32(bank, 8) == 150 &&
+      bank.AsSpan(80).StartsWith("RIFF"u8) && BitConverter.ToUInt32(bank, bank.Length - 9) == eventId &&
+      InOrder(configureAudio, "AkSoundEngine::LoadBankMemoryCopy", "System.Runtime.InteropServices.GCHandle::Free") &&
+      InOrder(entry.Methods.Single(m => m.Name == "OnDestroy"), "HallowedPath.Plugin::ReleaseGongBank"),
+      "Embedded Wwise bank contains the custom event and follows plugin lifetime");
 Check(InOrder(entry.Methods.Single(m => m.Name == "PrepareGongPortal"), "HallowedPath.Plugin::get_HostTrial",
               "HallowedPath.Plugin::get_InBazaar", interaction + "::portalSpawnCardDanger",
               interaction + "::portalSpawnCard", interaction + "::set_destinationSceneServer"),

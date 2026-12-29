@@ -1,3 +1,7 @@
+# 0.15.3
+
+- The Bazaar gong now rings once when it opens the Ritual Portal. Rapid hits and simultaneous attacks no longer stack metal clinks or restart the sound. The gong uses the game’s sound effects volume.
+
 # 0.15.2
 
 - With `StageTwoTrial` enabled, eligible non-Hallowed stages use a Concept Reliquary weight of 0.25 and allow at most one per stage. Hallowed stages keep their normal weights and limits. Loose Pages and Shrine of Descent rewards are unchanged.

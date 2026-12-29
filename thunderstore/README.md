@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.2 · Concept Reliquaries**
+**0.15.3 · Bazaar gong**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -48,6 +48,8 @@ the rest of the run, including later loops. Seers can still offer those
 stages, but visiting one no longer opens a route to the bosses. With
 `StageTwoTrial` enabled, gongs are absent everywhere else. On Bazaar visits
 without a gong, the platform and both braziers are absent too.
+The first strike that opens the portal sounds one deep gong for the party.
+Further hits stay silent until the next eligible Bazaar visit.
 
 ## The Wake and Concept Reliquaries
 

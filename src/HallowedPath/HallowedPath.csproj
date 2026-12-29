@@ -1,14 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.15.2</Version>
+    <Version>0.15.3</Version>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="BazaarGong.bnk" LogicalName="HallowedPath.BazaarGong.bnk" />
     <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" />
     <!-- Reference the local DLC4 build. Never copy game binaries into the plugin output. -->
-    <Reference Include="RoR2;HGCSharpUtils;UnityEngine;UnityEngine.CoreModule;Unity.Addressables;Unity.ResourceManager;com.unity.multiplayer-hlapi.Runtime">
+    <Reference Include="RoR2;AK.Wwise.Unity.API;HGCSharpUtils;UnityEngine;UnityEngine.CoreModule;Unity.Addressables;Unity.ResourceManager;com.unity.multiplayer-hlapi.Runtime">
       <HintPath>$(GameManagedDir)/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
