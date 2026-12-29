@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.4 · Bazaar test command**
+**0.15.5 · Bazaar gong sound**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -135,8 +135,9 @@ Left Alt + backtick** and enter one command as host.
 With `StageTwoTrial` enabled, enter `hp_bazaar` to visit the Bazaar Between
 Time with two stage clears. The command leaves gear, level and time alone.
 Hit the gong with a strong attack, then keep firing. Listen for one deep
-strike on each PC with no repeated clinks. The regular exit and Seers
-offer Stage 3 as usual. The Ritual Portal leads to Quagmire or Caverns.
+strike lasting about six seconds on each PC, with no repeated clinks.
+The regular exit and Seers offer Stage 3 as usual. The Ritual Portal
+leads to Quagmire or Caverns.
 
 ### Skip to Stage 2
 

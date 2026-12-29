@@ -1,3 +1,7 @@
+# 0.15.5
+
+- The Bazaar gong has a deeper tone and a clearer initial strike. It rings for 5.94 seconds, matching the shrine sound. Further hits stay silent for the rest of the visit.
+
 # 0.15.4
 
 - Added `hp_bazaar` for testing the gong. Run it as host on a fresh Stage 1 to visit the Bazaar with two clears and the usual Stage 3 exits.
