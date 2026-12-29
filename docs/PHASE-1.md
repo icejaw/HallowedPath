@@ -63,7 +63,8 @@ See the [playtest steps](../README.md#boss-exits-playtest) for the remaining che
 - [ ] **0.14.1** — After defeating the Anima Harvester, check that both players see “Return to the Mortal Plane or...” even with no Pages.
 - [ ] Verify the collision disappears and the portal is usable on the host and client. Confirm reviving the Fallen Acolyte still works independently.
 - [ ] In Terminal Lucidity preserve the victory event, Echoing Essence, arena cleanup and completion flag. Change the exit to continue to the saved Stage 5 destination. Remove misleading moon or loop choices at this exit.
-- [ ] Count Stage 4 exactly once. Keep the stage clear count at four on the first loop through both hidden realms and on arrival in Stage 5. Preserve elapsed time and ordinary difficulty scaling.
+- [x] Count Stage 4 exactly once. The [0.15.0 co-op run](#online-two-player-playtest-0150) kept four clears in the Bazaar, Soulbound Threshold, Terminal Lucidity and Helminth Hatchery.
+- [ ] Verify elapsed time and ordinary difficulty scaling through both hidden realms.
 - [ ] If the optional door fails, keep a working exit to Stage 5. This is the first playable checkpoint.
 
 ### 3. Connect the entrance and the middle stages
@@ -128,7 +129,8 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 
 - [x] Keep Ritual Gongs and their bases off every other map. Reuse the Bazaar gong and the native Ritual Portal. Keep the normal exit available and leave Seer selection to the game.
 - [ ] Visit after Stage 1 and confirm the gong and base are absent. Use a Blue Portal after an ordinary Stage 2, 3 or 4 and confirm one gong opens a single portal to the matching destination without another stage increment.
-- [ ] Use `hp_stage2 caverns`, complete the trial and visit the Bazaar. Check that the gong still leads to Damp Caverns. Repeat from Quagmire or Caverns to Basilica, then from Basilica to Threshold. Check that the Mortal Portal preserves Stage 5.
+- [ ] Use `hp_stage2 caverns`, complete the trial and visit the Bazaar. Check that the gong still leads to Damp Caverns. Repeat from Quagmire or Caverns to Basilica.
+- [x] Resume the path after Basilica using the Bazaar gong. The [0.15.0 co-op run](#online-two-player-playtest-0150) reached Soulbound Threshold through one Ritual Portal, defeated Providence and returned to the original Stage 5 with four clears.
 - [ ] Use an ordinary exit after ringing the gong. Check for no forced detour. On a separate visit, select a Hallowed Seer destination and verify its next Ritual Portal.
 - [ ] Check the base, prompt, interaction and portal on both peers, including a late visit after the original trial timer expires.
 - [ ] Loop after defeating either boss. Verify no gong, no base and no follow-up boss route from a Hallowed Seer choice. New runs restore eligibility.
@@ -194,6 +196,48 @@ original model in place. Other sources of Pages are unchanged.
 - [ ] Defeat only the Harvester, then loop. Check the Logbook portal stays closed and the workshop portal is available. Reverse the kills and check the opposite. Defeat both to block both. Start a new run to restore both.
 
 ### 7. Run the acceptance tests
+
+#### Online two-player playtest (0.15.0)
+
+December 28, 2026 · Hallowed Path End-to-End · Evidence from the host log and the saved run report. Visual checks require player confirmation.
+
+- [x] Host loaded HallowedPath 0.15.0 with progression tracing, trial, Hex removal and boss shortcut hooks. MountainClench 0.2.23 loaded in the same session.
+- [x] Both players visited the Bazaar twice, reached both Hallowed boss scenes and damaged Mithrix. They finished the Classic run alive with the main ending at 65m 59s on the run clock.
+- [x] On Siphoned Forest, the host registered Mountain Shrine `-49910`, started its clench on purchase and logged completion for the same shrine. The same sequence completed for shrine `-1511152` on Lurid Basilica. These covered the sandy and standard hand meshes. No MountainClench error appeared.
+- [ ] Confirm the pedestal, clench, lightning and final pose on both screens.
+- [x] After Stage 1, the host logged no gong offer and no Ritual Portal in the Bazaar. The regular exit preserved one clear.
+- [ ] Confirm the absence of both gong and pedestal on both screens after Stage 1.
+- [x] The Stage 2 trial armed with Page rewards enabled. The host offered Iron Alluvium and Damp Caverns. The Ritual Portal took the party to Caverns with two clears. The mod placed The Wake and selected Basilica as the next Ritual Portal destination.
+- [x] Four Peace Flowers advanced The Wake in Caverns. The first three each added 9.52 percentage points. The last raised charge from 90.05% to 99.50%, leaving the final tick to the game.
+- [ ] Verify the Wake payout and identify which players donated.
+- [x] After The Wake, the host offered Siren’s Call and Lurid Basilica. The Ritual Portal reached Basilica with three clears and selected Soulbound Threshold for the next portal.
+- [x] The Blue Portal from Basilica led to the Bazaar with four clears. The host logged one gong and one Ritual Portal to Soulbound Threshold. Taking it kept four clears and preserved Helminth Hatchery as the return destination.
+- [ ] Check the gong base, prompt, interaction and portal on both screens.
+- [ ] Verify a Hallowed Seer choice and the follow-up Ritual Portal.
+- [x] The host spawned Sanguine Chalice and Ritual Helmet from the same reward marker, requested the door sequence and prepared the Mortal Portal for Helminth Hatchery.
+- [ ] Confirm one Harvester pickup per player and that the door opened on both screens.
+- [x] The party reached Terminal Lucidity and defeated Echo of Providence. The Mortal Portal returned them to Helminth Hatchery with four clears, matching the original Basilica roll.
+- [x] No workshop shortcut spawn was logged in Hatchery after Providence. The Primordial Teleporter reached Commencement with five clears.
+- [ ] Confirm visually that the workshop stayed closed after the teleporter boss.
+- [ ] Confirm both players see “Return to the Mortal Plane or...” after the Harvester.
+
+**Run 1** · The host accepted a remote connection and entered Siphoned Forest with zero clears. All Hallowed Path options were active. The host returned to the title screen on Stage 1 after the clench. No end-of-run report was written.
+
+**Run 2** · After a restart, the party went from Titanic Plains through the Bazaar to Abandoned Aqueduct. The host placed the Shrine of Descent with the 150% Compulsion model. The run report recorded these pickups and no Hex pickups.
+
+| Player | Pages collected | Peace Flowers collected | Pickup matching a Harvester drop |
+|---|---:|---:|---|
+| Artificer (host) | 8 | 3 | Sanguine Chalice |
+| Railgunner (guest) | 6 | 1 | Ritual Helmet |
+
+The totals match four deposits and one reward each. The report does not identify the donor of each flower or the source of individual pickups.
+
+**Diagnostics**
+
+- The same `ArgumentOutOfRangeException` seen in 0.14.0 recurred at `ReaperSpawnSecondPhase.OnEnter` (`IL_008E`). The host subsequently completed the encounter and spawned both rewards.
+- During the Stage 2 trial, the host logged a `NullReferenceException` in `ClayBoss.DeathState.AttemptDeathBehavior`. Both exits were offered afterward and travel succeeded.
+- The host repeatedly tried to show pickup notifications locally for the remote player. The run report counted 115 items collected by the guest. Neither source can establish whether every pickup displayed correctly.
+- A zero-bounds display error for `HelpWake` preceded the first accepted flower. Leaving Basilica triggered an index error in `FadeEmptyChests.FadeObject.OnDestroy` during scene cleanup. The Bazaar and gong loaded successfully.
 
 #### Online two-player playtest (0.14.0)
 
