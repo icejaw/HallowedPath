@@ -235,8 +235,21 @@ Check(InOrder(Target(interaction, "Awake"), interaction + "::set_gongStateMachin
       InOrder(Target("RoR2.EntityStateMachine", "Start"), "RoR2.EntityStateMachine::initialStateType"),
       "Gong initial state can be configured after Awake and before Start");
 Check(Target(interaction, "GetInteractability", "RoR2.Interactor")?.Parameters[0].Name == "activator" &&
-      InOrder(Target(interaction, "OnIncomingDamageServer", "RoR2.DamageInfo"), interaction + "::GetInteractability",
-              gongStates + "BaseTrialGongState::OnStruck"), "A hit uses the gong's interaction checks");
+      InOrder(Target(interaction, "OnIncomingDamageServer", "RoR2.DamageInfo"),
+              "RoR2.DamageTypeCombo::get_IsDamageSourceSkillBased", "RoR2.DamageInfo::damage",
+              "RoR2.HealthComponent::get_fullHealth", interaction + "::minHealthCoefficientForInteraction",
+              interaction + "::GetInteractability", gongStates + "BaseTrialGongState::OnStruck"),
+      "Skill hits pass the damage threshold and interaction checks before ringing");
+var setupGong = entry.Methods.Single(m => m.Name == "ConfigureBazaarGong");
+var thresholdWrite = setupGong.Body.Instructions.SingleOrDefault(i =>
+    i.OpCode == OpCodes.Stfld && i.Operand is FieldReference { Name: "minHealthCoefficientForInteraction" });
+Check(InOrder(setupGong, "HallowedPath.Plugin::get_InBazaar", "UnityEngine.Networking.NetworkServer::get_active",
+              interaction + "::minHealthCoefficientForInteraction", interaction + "::set_Network_available") &&
+      thresholdWrite?.Previous.Operand is float threshold && threshold > 0f && 1f / 110f > threshold,
+      "A one-damage shot clears the host Bazaar gong threshold at 110 base health");
+Check(InOrder(Target(interaction, "OnInteractionBegin", "RoR2.Interactor"), "RoR2.HealthComponent::get_fullHealth",
+              interaction + "::minHealthCoefficientForInteraction", "RoR2.DamageInfo::damage",
+              "RoR2.HealthComponent::TakeDamage"), "Interact generates damage from the same positive threshold");
 Check(InOrder(Target(gongStates + "GongWaitForInteraction", "OnStruck", "RoR2.DamageInfo"),
               gongStates + "GongRungState::.ctor", "RoR2.EntityStateMachine::SetNextState"), "A strike rings the gong");
 Target(gongStates + "GongWaitForInteraction", "GetContextString", "RoR2.Interactor");
@@ -247,7 +260,7 @@ Check(InOrder(Target(gongStates + "GongRungState", "OnEnter"),
               interaction + "::set_portalConsumedServer"), "Native gong spawns one portal with an explicit target");
 var configureAudio = entry.Methods.Single(m => m.Name == "ConfigureGongAudio");
 var playGong = entry.Methods.Single(m => m.Name == "PlayBazaarGong");
-Check(InOrder(entry.Methods.Single(m => m.Name == "ConfigureBazaarGong"), "HallowedPath.Plugin::get_InBazaar",
+Check(InOrder(setupGong, "HallowedPath.Plugin::get_InBazaar",
               "HallowedPath.Plugin::ConfigureGongAudio", "UnityEngine.Networking.NetworkServer::get_active") &&
       new[] { "heavyStruckSound", "lightStruckSound" }.All(name => configureAudio.Body.Instructions.Any(i =>
           i.OpCode == OpCodes.Stfld && i.Operand is FieldReference field && field.Name == name)),

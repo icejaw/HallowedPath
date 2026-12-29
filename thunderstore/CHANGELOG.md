@@ -1,3 +1,7 @@
+# 0.15.6
+
+- Lowered the Bazaar gong’s damage threshold so basic attacks can open the Ritual Portal. Interact still works, and the gong still rings once per visit.
+
 # 0.15.5
 
 - The Bazaar gong has a deeper tone and a clearer initial strike. It rings for 5.94 seconds, matching the shrine sound. Further hits stay silent for the rest of the visit.

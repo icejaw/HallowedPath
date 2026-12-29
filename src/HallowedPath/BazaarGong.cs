@@ -111,6 +111,9 @@ public sealed partial class Plugin
         // animation and replicated state machine.
         __instance.gongStateMachine.initialStateType = new SerializableEntityStateType(typeof(GongWaitForInteraction));
         if (!NetworkServer.active) return;
+        // A basic shot can fall below the stock 30% threshold. Keep this positive
+        // because Interact creates a hit worth 1.5 times the same threshold.
+        __instance.minHealthCoefficientForInteraction = 0.001f;
         __instance.Network_available = true;
         if (__instance.portalIndicatorChild) __instance.portalIndicatorChild.gameObject.SetActive(true);
     }
