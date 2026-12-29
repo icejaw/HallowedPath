@@ -183,6 +183,21 @@ Check(InOrder(scale, "HallowedPath.Plugin::get_HostTrial", "RoR2.DirectorCard::s
       scale.Body.Instructions.Any(i => i.Operand as string == "iscHollowChest") &&
       scale.Body.Instructions.All(i => i.OpCode != OpCodes.Stfld),
       "Host adjusts only the local Reliquary weight without writing shared card fields");
+Check(scale.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && i.Operand is 0.25f &&
+          i.Next.OpCode == OpCodes.Stind_R4),
+      "Ordinary Reliquary weight is a final 0.25, independent of the category weight");
+Check(InOrder(Target("RoR2.SceneDirector", "Start"), "RoR2.SceneInfo::get_instance", "RoR2.SceneDirector::PopulateScene") &&
+      InOrder(Target("RoR2.SceneDirector", "PopulateScene"), "RoR2.SceneDirector::SelectCard",
+          "RoR2.DirectorCard::IsAvailable", "RoR2.SceneDirector::set_interactableCredit",
+          "RoR2.DirectorCore::TrySpawnObject"),
+      "Director checks availability on each draw before charging for the spawn");
+Check(InOrder(entry.Methods.Single(m => m.Name == "OnSpawned"), "RoR2.SpawnCard/SpawnResult::spawnedInstance",
+          "HallowedPath.Plugin::trialEnabled", "HallowedPath.Plugin::IsHallowedScene",
+          "RoR2.SceneInfo::get_instance", "HallowedPath.Plugin::reliquaryScene") &&
+      InOrder(interactables, "HallowedPath.Plugin::get_HostTrial", "HallowedPath.Plugin::reliquaryScene",
+          "RoR2.SceneInfo::get_instance", "HallowedPath.Plugin::get_HexFree") &&
+      InOrder(entry.Methods.Single(m => m.Name == "ResetTrial"), "HallowedPath.Plugin::reliquaryScene"),
+      "Track successful ordinary placements by scene instance independently of Hex removal");
 Check(InOrder(game.GetType(selection).Methods.Single(m => m.Name == "GenerateDirectorCardWeightedSelection"),
               selection + "::SumAllWeightsInCategory", "RoR2.DirectorCard::selectionWeight", selection + "::calcCardWeight",
               selection + "/CalcCardWeight::Invoke"), "Adjust Reliquary frequency after category normalization");

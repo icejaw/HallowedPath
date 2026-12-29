@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.1 · Bazaar Between Time**
+**0.15.2 · Concept Reliquaries**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -67,11 +67,11 @@ Collecting Pages no longer triggers Lesser Catastrophes on any stage
 with `StageTwoTrial` enabled. The Shrine of Descent still starts the
 Soul-binding Trial and summons the extra boss.
 
-Concept Reliquaries can appear on ordinary stages again. With
-`StageTwoTrial` enabled, their selection weight is reduced to one third
-on eligible non-Hallowed stages. Hallowed Concepts stages keep their full
-weight. The number you find depends on the stage and the director's budget.
-Existing free Page pickups are unchanged.
+With `StageTwoTrial` enabled, eligible non-Hallowed stages can have **at
+most one Concept Reliquary**. Its selection weight is 0.25. The director
+can still roll a stage with none. Hallowed Concepts stages keep their
+normal weights and limits. Loose Pages and Shrine of Descent rewards
+are unchanged.
 
 ## Boss shortcuts
 

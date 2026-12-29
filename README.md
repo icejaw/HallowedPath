@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.15.1 · Bazaar Between Time**
+**0.15.2 · Concept Reliquaries**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -69,11 +69,11 @@ Collecting Pages no longer triggers Lesser Catastrophes on any stage
 with `StageTwoTrial` enabled. The Shrine of Descent still starts the
 Soul-binding Trial and summons the extra boss.
 
-Concept Reliquaries can appear on ordinary stages again. With
-`StageTwoTrial` enabled, their selection weight is reduced to one third
-on eligible non-Hallowed stages. Hallowed Concepts stages keep their full
-weight. The number you find depends on the stage and the director's budget.
-Existing free Page pickups are unchanged.
+With `StageTwoTrial` enabled, eligible non-Hallowed stages can have **at
+most one Concept Reliquary**. Its selection weight is 0.25. The director
+can still roll a stage with none. Hallowed Concepts stages keep their
+normal weights and limits. Loose Pages and Shrine of Descent rewards
+are unchanged.
 
 ## Boss shortcuts
 
@@ -142,7 +142,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.15.1.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.15.2.zip`. It does not install or publish the mod.
 To run verification alone after restore, use
 
 ```sh
@@ -227,7 +227,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.15.1 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.15.2 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

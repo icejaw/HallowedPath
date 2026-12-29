@@ -17,7 +17,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.15.1";
+    public const string PluginVersion = "0.15.2";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -229,6 +229,13 @@ public sealed partial class Plugin : BaseUnityPlugin
     {
         if (!active || !NetworkServer.active || !result.spawnedInstance ||
             result.spawnRequest == null || !result.spawnRequest.spawnCard) return;
+        if (trialEnabled && result.spawnRequest.spawnCard is InteractableSpawnCard { name: ReliquaryCard })
+        {
+            // Only successful placements count. Scene population precedes OnStageBegin.
+            var scene = SceneCatalog.GetSceneDefForCurrentScene();
+            if (scene && !IsHallowedScene(scene)) reliquaryScene = SceneInfo.instance;
+            if (trace) Logger.LogInfo($"Concept Reliquary placed. scene={SceneName(scene)}");
+        }
         if (trialEnabled && trial.InBazaar && bazaarGong && !ritualPortal &&
             bazaarGong!.trialGongState is GongRungState && result.spawnRequest.spawnCard == bazaarGong.portalSpawnCard)
         {

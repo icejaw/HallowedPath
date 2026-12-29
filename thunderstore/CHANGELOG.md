@@ -1,3 +1,8 @@
+# 0.15.2
+
+- With `StageTwoTrial` enabled, eligible non-Hallowed stages use a Concept Reliquary weight of 0.25 and allow at most one per stage. Hallowed stages keep their normal weights and limits. Loose Pages and Shrine of Descent rewards are unchanged.
+- Progression tracing now logs each successful Concept Reliquary placement on the host.
+
 # 0.15.1
 
 - Hide the Bazaar platform, both braziers and their collision when the Ritual Gong is unavailable. The platform stays in place after the gong rings so the party can use the portal.

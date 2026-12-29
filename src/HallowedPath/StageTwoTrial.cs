@@ -50,6 +50,8 @@ public sealed partial class Plugin
     }
 
     private const string ReliquaryCard = "iscHollowChest";
+    private const float OrdinaryReliquaryWeight = 0.25f;
+    private SceneInfo? reliquaryScene;
     private bool interactableFilterInstalled;
 
     private void InstallInteractableFilter()
@@ -66,23 +68,30 @@ public sealed partial class Plugin
 
         if (instance is { trialEnabled: true } && card.name is "iscShrineCompulsion" or "iscShrineCompulsionRare")
             __result = false;
-        else if (card.name == ReliquaryCard && HexFree)
+        else if (card.name == ReliquaryCard)
         {
+            // PopulateScene rechecks availability on every draw, before spending credits.
+            // The director uses SceneInfo during population, even before the stage begins.
+            if (HostTrial && instance!.reliquaryScene && instance.reliquaryScene == SceneInfo.instance)
+            {
+                __result = false;
+                return;
+            }
+            if (!HexFree) return;
             var book = DLC4Content.KeyItems.CursedBook;
             var run = Run.instance;
             __result = book && run.IsKeyItemAvailable(book.keyItemIndex) && run.availablePageTierDropList.Count > 0;
         }
     }
 
-    // With Compulsion retired the Reliquary is the last card in its category.
-    // Scale its final weight after normalization. Don't mutate shared cards.
+    // Set the final weight after category normalization. Leave disabled cards alone.
     private static void ScaleReliquaryWeight(DirectorCard card, ref float weight)
     {
         if (!HostTrial || card.spawnCard is not InteractableSpawnCard spawn || !spawn ||
             spawn.name != ReliquaryCard) return;
 
         var scene = SceneCatalog.GetSceneDefForCurrentScene();
-        if (scene && !IsHallowedScene(scene)) weight /= 3f;
+        if (weight > 0f && scene && !IsHallowedScene(scene)) weight = OrdinaryReliquaryWeight;
     }
 
     private static bool IsHallowedScene(SceneDef scene) =>
@@ -176,6 +185,7 @@ public sealed partial class Plugin
     {
         ReleaseRitualCard();
         trialEnabled = false;
+        reliquaryScene = null;
         trial = new TrialRoute();
         bazaarGong = null;
         bazaarSpawner = null;

@@ -138,10 +138,11 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 - [ ] Loop after defeating either boss. Verify no gong, no base and no follow-up boss route from a Hallowed Seer choice. New runs restore eligibility.
 - [ ] Confirm vanilla gongs return with `StageTwoTrial` off.
 
-#### Concept Reliquaries (0.11.0)
+#### Concept Reliquaries
 
 - [x] Replace the provisional green and white loot with eligible N'Tormat Pages. Leave the original opening behavior, drop count and loose Page sources intact.
-- [x] After category weights are calculated, reduce only the Reliquary weight on non-Hallowed stages to one third. This gives a typical weight of 1 on ordinary stages, 7 on Quagmire and Caverns, and 8 on Basilica.
+- [x] **0.15.2** · Reduce the final selection weight from 1 to 0.25 on eligible non-Hallowed stages. Stop offering the card after one successful placement. Preserve the usual weights of 7 on Quagmire and Caverns and 8 on Basilica, along with the native Hallowed stage limit.
+- [ ] Check the host log for `Concept Reliquary placed` across consecutive ordinary stages, a Hallowed stage and a loop. Expect zero or one per ordinary stage, even in co-op. Check with Hex removal both enabled and disabled.
 - [ ] Compare ordinary stages with both Hallowed branches and Basilica over several runs. Record Reliquary counts separately from loose Pages.
 - [ ] Check the English description, Page drop and pickup with and without a book. Verify no Reincarnation drop with `BossShortcuts` enabled and no empty Reliquaries with key items disabled.
 - [ ] Verify vanilla placement with `StageTwoTrial` off and vanilla Hex loot with `RemoveHexes` off.
