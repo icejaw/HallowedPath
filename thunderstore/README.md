@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.9 · Louder Bazaar gong**
+**0.15.10 · Basilica resonance**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.

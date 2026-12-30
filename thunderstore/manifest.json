@@ -1,6 +1,6 @@
 {
   "name": "HallowedPath",
-  "version_number": "0.15.9",
+  "version_number": "0.15.10",
   "website_url": "",
   "description": "Find the enlarged Shrine of Descent on Stage 2. Play without Hexes or Compulsion challenges. Follow optional Ritual Portals to the Harvester and Providence, or take the regular teleporter at any step.",
   "dependencies": ["bbepis-BepInExPack-5.4.2122"]

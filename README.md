@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.15.9 · Louder Bazaar gong**
+**0.15.10 · Basilica resonance**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -145,10 +145,10 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.15.9.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.15.10.zip`. It does not install or publish the mod.
 
 The DLL embeds `BazaarGong.bnk`. To replace its sound, run
-`python3 scripts/gong_bank.py Bazaar-Gong-Deep-Resonance.wav` with a stereo 48 kHz,
+`python3 scripts/gong_bank.py Basilica.wav` with a stereo 48 kHz,
 16-bit PCM WAV and rebuild. The bank targets Wwise format 150. The script
 adds 5 dB to the gong in Wwise while preserving the original WAV samples.
 
@@ -246,7 +246,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.15.9 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.15.10 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

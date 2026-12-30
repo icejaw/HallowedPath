@@ -1,3 +1,7 @@
+# 0.15.10
+
+- Added a soft stereo swell to the Bazaar gong’s ring. The initial strike, 5 dB boost and vanilla hit threshold are unchanged.
+
 # 0.15.9
 
 - Raised the Bazaar gong’s activation sound by 5 dB. Weak hits and hits after activation keep their original volume.
