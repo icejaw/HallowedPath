@@ -35,6 +35,7 @@ def main():
                     "-p:Configuration=Release", "-m:1"], cwd=ROOT, check=True)
     files = {name: (META / name).read_bytes()
              for name in ("manifest.json", "README.md", "CHANGELOG.md", "icon.png")}
+    files["LICENSE"] = (ROOT / "LICENSE").read_bytes()
     files["BepInEx/plugins/HallowedPath/HallowedPath.dll"] = (
         SOURCE / "bin/Release/netstandard2.1/HallowedPath.dll").read_bytes()
 
