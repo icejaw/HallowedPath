@@ -6,6 +6,10 @@ import sys
 import wave
 
 
+# Apply gain only to the deep ring, before the game's SFX and master controls.
+GONG_GAIN_DB = 5.0
+
+
 def short_id(name):
     # Wwise uses case-insensitive FNV-1 for named objects.
     value = 2166136261
@@ -31,9 +35,12 @@ def bank(pcm):
     wem = chunk(b"RIFF", b"WAVE" + chunk(b"fmt ", fmt) + chunk(b"data", pcm))
     index = pack("<III", media, 0, len(wem))
 
-    # Single in-memory PCM source, default voice settings, no actor mixer.
+    # Single in-memory PCM source routed directly to the game SFX bus.
     source = pack("<IIBIIB", sound, 0x10001, 0, media, len(wem), 0)
-    node = pack("<4xII10xB8x", short_id("SFX_BUS"), 0, 1)
+    # Wwise 150 voice properties: count, Volume property ID, then gain in dB.
+    node = pack("<4xIIx", short_id("SFX_BUS"), 0)
+    node += pack("<BBf", 1, 0, GONG_GAIN_DB)
+    node += pack("<8xB8x", 1)
     play = pack("<IHI3xBI4x", action, 0x0403, sound, 4, bank_id)
     event = pack("<IBI", short_id("Play_" + name), 1, action)
     hierarchy = (pack("<I", 3) + chunk(b"\x02", source + node)

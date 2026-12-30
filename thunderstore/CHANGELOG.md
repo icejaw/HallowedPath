@@ -1,3 +1,7 @@
+# 0.15.9
+
+- Raised the Bazaar gong’s activation sound by 5 dB. Weak hits and hits after activation keep their original volume.
+
 # 0.15.8
 
 - Weak hits and hits after the Bazaar portal opens use the original impact sounds. The deep gong still rings once when the portal opens.
