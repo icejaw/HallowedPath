@@ -1,3 +1,7 @@
+# 0.15.7
+
+- Restored the vanilla damage threshold for the Bazaar gong. The revised sound still plays once per activation.
+
 # 0.15.6
 
 - Lowered the Bazaar gong’s damage threshold so basic attacks can open the Ritual Portal. Interact still works, and the gong still rings once per visit.

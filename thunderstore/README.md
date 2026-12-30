@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.6 · Bazaar gong activation**
+**0.15.7 · Bazaar gong activation**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -48,7 +48,7 @@ the rest of the run, including later loops. Seers can still offer those
 stages, but visiting one no longer opens a route to the bosses. With
 `StageTwoTrial` enabled, gongs are absent everywhere else. On Bazaar visits
 without a gong, the platform and both braziers are absent too.
-Hit the gong with a basic attack or press Interact to open the portal.
+Hit the gong with a strong attack or press Interact to open the portal.
 The gong rings once for the party.
 Further hits stay silent until the next eligible Bazaar visit.
 
@@ -135,7 +135,7 @@ Left Alt + backtick** and enter one command as host.
 
 With `StageTwoTrial` enabled, enter `hp_bazaar` to visit the Bazaar Between
 Time with two stage clears. The command leaves gear, level and time alone.
-Hit the gong once with your primary, then keep firing. Listen for one deep
+Hit the gong with a strong attack, then keep firing. Listen for one deep
 strike lasting about six seconds on each PC, with no repeated clinks.
 The regular exit and Seers offer Stage 3 as usual. The Ritual Portal
 leads to Quagmire or Caverns.

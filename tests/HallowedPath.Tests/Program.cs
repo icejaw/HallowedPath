@@ -241,12 +241,10 @@ Check(Target(interaction, "GetInteractability", "RoR2.Interactor")?.Parameters[0
               interaction + "::GetInteractability", gongStates + "BaseTrialGongState::OnStruck"),
       "Skill hits pass the damage threshold and interaction checks before ringing");
 var setupGong = entry.Methods.Single(m => m.Name == "ConfigureBazaarGong");
-var thresholdWrite = setupGong.Body.Instructions.SingleOrDefault(i =>
-    i.OpCode == OpCodes.Stfld && i.Operand is FieldReference { Name: "minHealthCoefficientForInteraction" });
-Check(InOrder(setupGong, "HallowedPath.Plugin::get_InBazaar", "UnityEngine.Networking.NetworkServer::get_active",
-              interaction + "::minHealthCoefficientForInteraction", interaction + "::set_Network_available") &&
-      thresholdWrite?.Previous.Operand is float threshold && threshold > 0f && 1f / 110f > threshold,
-      "A one-damage shot clears the host Bazaar gong threshold at 110 base health");
+Check(!instructions.Any(i => i.OpCode == OpCodes.Stfld &&
+      i.Operand is FieldReference { Name: "minHealthCoefficientForInteraction" } field &&
+      field.DeclaringType.FullName == interaction),
+      "Leave the vanilla gong damage threshold unchanged");
 Check(InOrder(Target(interaction, "OnInteractionBegin", "RoR2.Interactor"), "RoR2.HealthComponent::get_fullHealth",
               interaction + "::minHealthCoefficientForInteraction", "RoR2.DamageInfo::damage",
               "RoR2.HealthComponent::TakeDamage"), "Interact generates damage from the same positive threshold");
