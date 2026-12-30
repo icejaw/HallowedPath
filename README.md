@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.15.7 · Bazaar gong activation**
+**0.15.8 · Bazaar gong sounds**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -51,8 +51,8 @@ stages, but visiting one no longer opens a route to the bosses. With
 `StageTwoTrial` enabled, gongs are absent everywhere else. On Bazaar visits
 without a gong, the platform and both braziers are absent too.
 Hit the gong with a strong attack or press Interact to open the portal.
-The gong rings once for the party.
-Further hits stay silent until the next eligible Bazaar visit.
+The deep gong rings once for the party. Weak hits and hits after the
+portal opens use the original impact sounds.
 
 ## The Wake and Concept Reliquaries
 
@@ -145,7 +145,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.15.7.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.15.8.zip`. It does not install or publish the mod.
 
 The DLL embeds `BazaarGong.bnk`. To replace its sound, run
 `python3 scripts/gong_bank.py Bazaar-Gong-Deep-Resonance.wav` with a stereo 48 kHz,
@@ -173,8 +173,9 @@ Left Alt + backtick** and enter one command as host.
 
 With `StageTwoTrial` enabled, enter `hp_bazaar` to visit the Bazaar Between
 Time with two stage clears. The command leaves gear, level and time alone.
-Hit the gong with a strong attack, then keep firing. Listen for one deep
-strike lasting about six seconds on each PC, with no repeated clinks.
+Try a weak hit first, then a strong attack. Listen for the original
+clink on the weak hit and one deep ring on activation. Keep firing to
+check that the original hit sounds return without restarting the ring.
 The regular exit and Seers offer Stage 3 as usual. The Ritual Portal
 leads to Quagmire or Caverns.
 
@@ -244,7 +245,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.15.7 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.15.8 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

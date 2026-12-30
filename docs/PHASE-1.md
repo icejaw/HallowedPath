@@ -128,8 +128,8 @@ It occurred in the game's monster cleanup loop and did not block the exit.
 #### Bazaar gong and Seers (0.15.0)
 
 - [x] **0.15.4 solo test** · The Hallowed Path Test log confirmed that `hp_bazaar` entered the Bazaar with two clears, saved Sulfur Pools for the regular exit and opened one Ritual Portal to Tenebrous Quagmire.
-- [ ] **0.15.7** · Run `hp_bazaar` on a fresh Stage 1. Check that a weak hit leaves the gong ready and a strong skill hit opens the portal. On a separate visit, verify that Interact alone still works.
-- [ ] **0.15.7 co-op** · Both players fire continuously at the gong. Listen for one deep strike lasting about six seconds on each PC, no repeated clinks and one portal. Keep firing after the sound ends. On a later eligible visit, let the guest ring it first.
+- [ ] **0.15.8** · Run `hp_bazaar` on a fresh Stage 1. Check that a weak hit plays the stock sound and leaves the gong ready and a strong skill hit opens the portal. On a separate visit, verify that Interact alone still works.
+- [ ] **0.15.8 co-op** · Both players fire continuously at the gong. Listen for one deep strike lasting about six seconds on each PC, and one portal. Check that subsequent hits play the stock impact sounds without restarting the ring. On a later eligible visit, let the guest ring it first.
 - [x] Keep Ritual Gongs and their bases off every other map. Reuse the Bazaar gong and the native Ritual Portal. Keep the normal exit available and leave Seer selection to the game.
 - [ ] **0.15.1** · Visit after Stage 1 and again after either boss dies. Check on both PCs that the platform, collision, braziers, flames and lights are gone with the gong.
 - [ ] **0.15.1** · On an eligible visit, check that both PCs have a solid platform and two lit braziers. Ring the gong and verify that the platform remains under the players and portal.

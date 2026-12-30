@@ -1,3 +1,7 @@
+# 0.15.8
+
+- Weak hits and hits after the Bazaar portal opens use the original impact sounds. The deep gong still rings once when the portal opens.
+
 # 0.15.7
 
 - Restored the vanilla damage threshold for the Bazaar gong. The revised sound still plays once per activation.

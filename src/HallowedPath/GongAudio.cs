@@ -16,10 +16,11 @@ public sealed partial class Plugin
 
     private void ConfigureGongAudio(TrialGongInteraction gong)
     {
-        // The server plays these on every hit before checking interactability.
+        // The game plays a hit sound before checking activation. Leave weak hits
+        // alone and suppress the heavy clink until the portal opens.
         gongPlayed = false;
         stockGongEvent = gong.heavyStruckSound;
-        gong.heavyStruckSound = gong.lightStruckSound = string.Empty;
+        gong.heavyStruckSound = string.Empty;
 
         if (gongBank != 0) return;
         try
@@ -58,6 +59,7 @@ public sealed partial class Plugin
             (NetworkServer.active && !plugin.ritualPortal)) return;
 
         plugin.gongPlayed = true;
+        gong.heavyStruckSound = plugin.stockGongEvent;
         try
         {
             if (plugin.gongBank == 0 || Util.PlaySound(GongEvent, gong.gameObject) == 0)

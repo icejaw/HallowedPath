@@ -260,9 +260,15 @@ var configureAudio = entry.Methods.Single(m => m.Name == "ConfigureGongAudio");
 var playGong = entry.Methods.Single(m => m.Name == "PlayBazaarGong");
 Check(InOrder(setupGong, "HallowedPath.Plugin::get_InBazaar",
               "HallowedPath.Plugin::ConfigureGongAudio", "UnityEngine.Networking.NetworkServer::get_active") &&
-      new[] { "heavyStruckSound", "lightStruckSound" }.All(name => configureAudio.Body.Instructions.Any(i =>
-          i.OpCode == OpCodes.Stfld && i.Operand is FieldReference field && field.Name == name)),
-      "Replace both per-hit sounds on the Bazaar gong before the host-only setup");
+      InOrder(configureAudio, interaction + "::heavyStruckSound", "HallowedPath.Plugin::stockGongEvent",
+              "System.String::Empty", interaction + "::heavyStruckSound"),
+      "Save the stock heavy hit and suppress it while waiting for activation");
+Check(!instructions.Any(i => i.OpCode == OpCodes.Stfld &&
+      i.Operand is FieldReference { Name: "lightStruckSound" } light && light.DeclaringType.FullName == interaction),
+      "Weak hits keep their stock sound before and after activation");
+Check(InOrder(playGong, "HallowedPath.Plugin::gongPlayed", "HallowedPath.Plugin::stockGongEvent",
+              interaction + "::heavyStruckSound", "RoR2.Util::PlaySound"),
+      "Restore heavy hit feedback on activation even if posting the deep gong fails");
 Check(InOrder(Target("RoR2.EntityStateMachine", "SetState", "EntityStates.EntityState"),
               "EntityStates.EntityState::OnEnter", "RoR2.NetworkStateMachine::SendSetEntityState") &&
       entry.Methods.Single(m => m.Name == "InstallBazaarGong").Body.Instructions.Any(i => i.Operand as string == playGong.Name) &&
