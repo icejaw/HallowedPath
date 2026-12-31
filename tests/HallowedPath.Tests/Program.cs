@@ -282,11 +282,18 @@ Check(InOrder(damageSound, interaction + "::minHealthCoefficientForInteraction",
       "Both native impact calls use the expected signature before interaction");
 var impact = entry.Methods.Single(m => m.Name == "PlayGongImpact");
 Check(UsesEvent(impact, ring + "_Light") && UsesEvent(impact, ring + "_Heavy") &&
-      InOrder(impact, "RoR2.RoR2Application::get_isInSinglePlayer",
+      InOrder(impact, "HallowedPath.Plugin::bazaarGong", "UnityEngine.Time::get_realtimeSinceStartupAsDouble",
+              "HallowedPath.Plugin::nextGongImpactTime", "HallowedPath.Plugin::nextGongImpactTime",
+              "RoR2.RoR2Application::get_isInSinglePlayer",
               "RoR2.Audio.NetworkSoundEventCatalog::FindNetworkSoundEventIndex",
               "RoR2.Audio.EntitySoundManager::EmitSoundServer", "RoR2.Util::PlaySound") &&
-      !impact.Body.Instructions.Any(i => i.OpCode == OpCodes.Stsfld || i.OpCode == OpCodes.Stfld),
-      "Forward both impacts without a cooldown, using local playback in solo");
+      impact.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R8 && i.Operand is 0.150d),
+      "Apply one 150 ms impact cooldown before solo or network playback");
+Check(InOrder(configureAudio, "HallowedPath.Plugin::nextGongImpactTime") &&
+      InOrder(playGong, "HallowedPath.Plugin::nextGongImpactTime", "RoR2.Util::PlaySound") &&
+      !playGong.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldfld &&
+          i.Operand is FieldReference { Name: "nextGongImpactTime" }),
+      "Reset on each gong and let activation start a fresh cooldown without waiting for it");
 Check(InOrder(Target("RoR2.EntityStateMachine", "SetState", "EntityStates.EntityState"),
               "EntityStates.EntityState::OnEnter", "RoR2.NetworkStateMachine::SendSetEntityState") &&
       entry.Methods.Single(m => m.Name == "InstallBazaarGong").Body.Instructions.Any(i => i.Operand as string == playGong.Name) &&

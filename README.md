@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.15.13 · Bronze gong impacts**
+**0.15.14 · Deeper gong strikes and shotgun feedback**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -52,8 +52,10 @@ stages, but visiting one no longer opens a route to the bosses. With
 without a gong, the platform and both braziers are absent too.
 Hit the gong with a strong attack or press Interact to open the portal.
 The deep gong rings once for the party. Light hits give a quick metallic tap with
-a 0.88-second ring. Strong hits after activation ring for 1.65 seconds.
-Each hit plays immediately, even during rapid fire.
+a 0.88-second ring. Strong hits after activation give a deeper 1.65-second ring.
+The first impact plays immediately. The gong ignores further impact sounds
+for 150 ms so a shotgun blast produces a single sound. The portal can
+still open and play its full ring during that interval.
 
 ## The Wake and Concept Reliquaries
 
@@ -146,7 +148,7 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.15.13.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.15.14.zip`. It does not install or publish the mod.
 
 The DLL embeds `BazaarGong.bnk`. To replace the three sounds, run
 `python3 scripts/gong_bank.py Basilica.wav Light.wav Heavy.wav`
@@ -177,8 +179,8 @@ With `StageTwoTrial` enabled, enter `hp_bazaar` to visit the Bazaar Between
 Time with two stage clears. The command leaves gear, level and time alone.
 Try a weak hit first, then a strong attack. Listen for a light tap,
 then one full ring without an extra impact. Alternate weak and strong hits
-after activation and try rapid fire. Check that both impact sounds
-play on both peers without restarting the full ring. On another visit,
+after activation and try rapid fire. Fire a shotgun at close range and
+check that both players hear just one impact per blast. On another visit,
 try Interact for the same single activation ring.
 The regular exit and Seers offer Stage 3 as usual. The Ritual Portal
 leads to Quagmire or Caverns.
@@ -249,7 +251,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.15.13 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.15.14 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

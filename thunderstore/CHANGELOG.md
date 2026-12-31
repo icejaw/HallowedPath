@@ -1,3 +1,8 @@
+# 0.15.14
+
+- Strong hits on the active Bazaar gong have a deeper bronze ring. The light hit and full activation ring are unchanged.
+- The gong plays the first impact immediately and suppresses further impact sounds for 150 ms, so simultaneous shotgun pellets no longer stack. The cooldown never blocks activation.
+
 # 0.15.13
 
 - Light and heavy hits on the Bazaar gong now have a sharper strike and a brighter bronze ring. Both clips keep their previous lengths and still play on every hit. The full portal activation sound is unchanged.

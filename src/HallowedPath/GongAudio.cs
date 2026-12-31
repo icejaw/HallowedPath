@@ -18,6 +18,8 @@ public sealed partial class Plugin
     private const string GongEvent = "Play_icejaw_HallowedPath_Gong";
     private const string LightEvent = GongEvent + "_Light";
     private const string HeavyEvent = GongEvent + "_Heavy";
+    private const double ImpactCooldownSeconds = 0.150;
+    private double nextGongImpactTime;
     private uint gongBank;
     private bool gongPlayed;
     private string stockGongEvent = string.Empty;
@@ -27,6 +29,7 @@ public sealed partial class Plugin
         // Damage plays its impact before activation. Reserve the first heavy
         // strike for the replicated portal ring, including Interact.
         gongPlayed = false;
+        nextGongImpactTime = 0;
         stockGongEvent = gong.heavyStruckSound;
         gong.heavyStruckSound = string.Empty;
 
@@ -72,6 +75,8 @@ public sealed partial class Plugin
             (NetworkServer.active && !plugin.ritualPortal)) return;
 
         plugin.gongPlayed = true;
+        // Activation always rings. Ignore any trailing pellets from the same shot.
+        plugin.nextGongImpactTime = Time.realtimeSinceStartupAsDouble + ImpactCooldownSeconds;
         gong.heavyStruckSound = plugin.gongBank != 0 ? HeavyEvent : plugin.stockGongEvent;
         try
         {
@@ -93,6 +98,16 @@ public sealed partial class Plugin
 
     private static uint PlayGongImpact(string sound, GameObject emitter)
     {
+        // Gate sound once on the host, before either playback path. Rejected
+        // hits do not move the deadline or affect the game's damage checks.
+        if (instance is { bazaarGong: { } gong } plugin && gong && gong.gameObject == emitter &&
+            !string.IsNullOrEmpty(sound))
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (now < plugin.nextGongImpactTime) return 0;
+            plugin.nextGongImpactTime = now + ImpactCooldownSeconds;
+        }
+
         if ((sound is LightEvent or HeavyEvent) && !RoR2Application.isInSinglePlayer)
         {
             var index = NetworkSoundEventCatalog.FindNetworkSoundEventIndex(sound);
