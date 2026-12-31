@@ -2,7 +2,7 @@
 
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
-**0.15.10 · Basilica resonance**
+**0.15.11 · Bazaar gong impacts**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -51,8 +51,9 @@ stages, but visiting one no longer opens a route to the bosses. With
 `StageTwoTrial` enabled, gongs are absent everywhere else. On Bazaar visits
 without a gong, the platform and both braziers are absent too.
 Hit the gong with a strong attack or press Interact to open the portal.
-The deep gong rings once for the party. Weak hits and hits after the
-portal opens use the original impact sounds.
+The deep gong rings once for the party. Light hits make a short metallic
+clink before or after activation. Strong hits after activation give a
+shorter gong tone. Each hit plays immediately, even during rapid fire.
 
 ## The Wake and Concept Reliquaries
 
@@ -145,12 +146,12 @@ python3 scripts/package.py
 ```
 
 The packaging command builds Release, runs the assembly checks and writes
-`dist/HallowedPath-0.15.10.zip`. It does not install or publish the mod.
+`dist/HallowedPath-0.15.11.zip`. It does not install or publish the mod.
 
-The DLL embeds `BazaarGong.bnk`. To replace its sound, run
-`python3 scripts/gong_bank.py Basilica.wav` with a stereo 48 kHz,
-16-bit PCM WAV and rebuild. The bank targets Wwise format 150. The script
-adds 5 dB to the gong in Wwise while preserving the original WAV samples.
+The DLL embeds `BazaarGong.bnk`. To replace the three sounds, run
+`python3 scripts/gong_bank.py Basilica.wav Light-Clink.wav Damped-Gong.wav`
+with stereo 48 kHz, 16-bit PCM WAVs and rebuild. The bank targets Wwise
+format 150. Only the activation ring gets the 5 dB gain in Wwise.
 
 To run verification alone after restore, use
 
@@ -174,9 +175,11 @@ Left Alt + backtick** and enter one command as host.
 
 With `StageTwoTrial` enabled, enter `hp_bazaar` to visit the Bazaar Between
 Time with two stage clears. The command leaves gear, level and time alone.
-Try a weak hit first, then a strong attack. Listen for the original
-clink on the weak hit and one deep ring on activation. Keep firing to
-check that the original hit sounds return without restarting the ring.
+Try a weak hit first, then a strong attack. Listen for a light clink,
+then one full ring without an extra impact. Alternate weak and strong hits
+after activation and try rapid fire. Check that the clink and shorter gong
+play on both peers without restarting the full ring. On another visit,
+try Interact for the same single activation ring.
 The regular exit and Seers offer Stage 3 as usual. The Ritual Portal
 leads to Quagmire or Caverns.
 
@@ -246,7 +249,7 @@ the Ritual Portal and the game's own Stage 5 selection.
 ## Boss exits playtest
 
 Use an isolated r2modman profile with BepInExPack. Import the local ZIP,
-start a solo or hosted run and look for `HallowedPath 0.15.10 loaded` with
+start a solo or hosted run and look for `HallowedPath 0.15.11 loaded` with
 `Boss exits=True` in `BepInEx/LogOutput.log`. Use the same version on
 all peers during multiplayer testing.
 

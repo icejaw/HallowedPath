@@ -263,12 +263,30 @@ Check(InOrder(setupGong, "HallowedPath.Plugin::get_InBazaar",
       InOrder(configureAudio, interaction + "::heavyStruckSound", "HallowedPath.Plugin::stockGongEvent",
               "System.String::Empty", interaction + "::heavyStruckSound"),
       "Save the stock heavy hit and suppress it while waiting for activation");
-Check(!instructions.Any(i => i.OpCode == OpCodes.Stfld &&
-      i.Operand is FieldReference { Name: "lightStruckSound" } light && light.DeclaringType.FullName == interaction),
-      "Weak hits keep their stock sound before and after activation");
-Check(InOrder(playGong, "HallowedPath.Plugin::gongPlayed", "HallowedPath.Plugin::stockGongEvent",
+const string ring = "Play_icejaw_HallowedPath_Gong";
+static bool UsesEvent(MethodDefinition method, string sound) =>
+    method.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldstr && i.Operand as string == sound);
+Check(UsesEvent(configureAudio, ring + "_Light") &&
+      InOrder(configureAudio, "HallowedPath.Plugin::LoadGongBank", "HallowedPath.Plugin::gongBank",
+              interaction + "::lightStruckSound"), "Use the light impact only with a loaded bank");
+Check(UsesEvent(playGong, ring + "_Heavy") && UsesEvent(playGong, ring) &&
+      InOrder(playGong, "HallowedPath.Plugin::gongPlayed", "HallowedPath.Plugin::gongBank",
               interaction + "::heavyStruckSound", "RoR2.Util::PlaySound"),
-      "Restore heavy hit feedback on activation even if posting the deep gong fails");
+      "Enable the short heavy impact only on activation, retaining the stock fallback");
+var damageSound = Target(interaction, "OnIncomingDamageServer", "RoR2.DamageInfo");
+Check(InOrder(damageSound, interaction + "::minHealthCoefficientForInteraction",
+              interaction + "::heavyStruckSound", "RoR2.Util::PlaySound",
+              interaction + "::lightStruckSound", "RoR2.Util::PlaySound", interaction + "::GetInteractability") &&
+      damageSound!.Body.Instructions.Count(i => i.Operand is MethodReference m &&
+          m.FullName == "System.UInt32 RoR2.Util::PlaySound(System.String,UnityEngine.GameObject)") == 2,
+      "Both native impact calls use the expected signature before interaction");
+var impact = entry.Methods.Single(m => m.Name == "PlayGongImpact");
+Check(UsesEvent(impact, ring + "_Light") && UsesEvent(impact, ring + "_Heavy") &&
+      InOrder(impact, "RoR2.RoR2Application::get_isInSinglePlayer",
+              "RoR2.Audio.NetworkSoundEventCatalog::FindNetworkSoundEventIndex",
+              "RoR2.Audio.EntitySoundManager::EmitSoundServer", "RoR2.Util::PlaySound") &&
+      !impact.Body.Instructions.Any(i => i.OpCode == OpCodes.Stsfld || i.OpCode == OpCodes.Stfld),
+      "Forward both impacts without a cooldown, using local playback in solo");
 Check(InOrder(Target("RoR2.EntityStateMachine", "SetState", "EntityStates.EntityState"),
               "EntityStates.EntityState::OnEnter", "RoR2.NetworkStateMachine::SendSetEntityState") &&
       entry.Methods.Single(m => m.Name == "InstallBazaarGong").Body.Instructions.Any(i => i.Operand as string == playGong.Name) &&
@@ -276,14 +294,35 @@ Check(InOrder(Target("RoR2.EntityStateMachine", "SetState", "EntityStates.Entity
               "HallowedPath.Plugin::gongPlayed", "RoR2.Util::PlaySound"),
       "Play once on replicated gong activation and guard before posting audio");
 var bank = plugin.Resources.OfType<EmbeddedResource>().Single(r => r.Name == "HallowedPath.BazaarGong.bnk").GetResourceData();
-var gongEventName = playGong.Body.Instructions.Single(i => i.OpCode == OpCodes.Ldstr &&
-    i.Operand is string name && name.StartsWith("Play_")).Operand.ToString()!;
-var eventId = gongEventName.ToLowerInvariant().Aggregate(2166136261u, (hash, ch) => unchecked(hash * 16777619u) ^ ch);
-Check(bank.AsSpan().StartsWith("BKHD"u8) && BitConverter.ToUInt32(bank, 8) == 150 &&
-      bank.AsSpan(80).StartsWith("RIFF"u8) && BitConverter.ToUInt32(bank, bank.Length - 9) == eventId &&
-      InOrder(configureAudio, "AkSoundEngine::LoadBankMemoryCopy", "System.Runtime.InteropServices.GCHandle::Free") &&
+Check(InOrder(entry.Methods.Single(m => m.Name == "LoadGongBank"),
+              "AkSoundEngine::LoadBankMemoryCopy", "System.Runtime.InteropServices.GCHandle::Free") &&
       InOrder(entry.Methods.Single(m => m.Name == "OnDestroy"), "HallowedPath.Plugin::ReleaseGongBank"),
-      "Embedded Wwise bank contains the custom event and follows plugin lifetime");
+      "Embedded Wwise bank follows plugin lifetime");
+uint BankId(string name) => name.ToLowerInvariant().Aggregate(2166136261u, (hash, ch) => unchecked(hash * 16777619u) ^ ch);
+uint U32(int offset) => BitConverter.ToUInt32(bank, offset);
+int NextChunk(int offset) => checked(offset + 8 + (int)U32(offset + 4));
+int didx = NextChunk(0), bankData = NextChunk(didx), hirc = NextChunk(bankData);
+Check(bank.AsSpan().StartsWith("BKHD"u8) && U32(8) == 150 &&
+      bank.AsSpan(didx).StartsWith("DIDX"u8) && U32(didx + 4) == 36 &&
+      bank.AsSpan(bankData).StartsWith("DATA"u8) && bank.AsSpan(hirc).StartsWith("HIRC"u8) &&
+      U32(hirc + 8) == 9 && NextChunk(hirc) == bank.Length, "Three Wwise sources, actions and events");
+int record = hirc + 12, mediaEntry = didx + 8;
+foreach (var (sound, frames, gain) in new[] { (ring, 285120, 5f), (ring + "_Light", 20160, 0f), (ring + "_Heavy", 51840, 0f) })
+{
+    int source = record;
+    int action = checked(source + 5 + (int)U32(source + 1));
+    int evt = checked(action + 5 + (int)U32(action + 1));
+    int wem = checked(bankData + 8 + (int)U32(mediaEntry + 4));
+    Check(wem % 16 == 0 && bank.AsSpan(wem).StartsWith("RIFF"u8) &&
+          U32(wem + 48) == frames * 4 && U32(mediaEntry + 8) == 52 + frames * 4 &&
+          bank[source] == 2 && U32(source + 14) == U32(mediaEntry) &&
+          BitConverter.ToSingle(bank, source + 38) == gain &&
+          bank[action] == 3 && U32(action + 11) == U32(source + 5) &&
+          bank[evt] == 4 && U32(evt + 5) == BankId(sound) && U32(evt + 10) == U32(action + 5),
+          $"Aligned PCM and correct gain, source and action for {sound}");
+    record = checked(evt + 5 + (int)U32(evt + 1));
+    mediaEntry += 12;
+}
 Check(InOrder(entry.Methods.Single(m => m.Name == "PrepareGongPortal"), "HallowedPath.Plugin::get_HostTrial",
               "HallowedPath.Plugin::get_InBazaar", interaction + "::portalSpawnCardDanger",
               interaction + "::portalSpawnCard", interaction + "::set_destinationSceneServer"),

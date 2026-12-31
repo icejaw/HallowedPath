@@ -1,8 +1,14 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using EntityStates.Interactables.TrialGong;
+using HarmonyLib;
 using RoR2;
+using RoR2.Audio;
+using RoR2.ContentManagement;
+using UnityEngine;
 using UnityEngine.Networking;
 
 namespace HallowedPath;
@@ -10,19 +16,26 @@ namespace HallowedPath;
 public sealed partial class Plugin
 {
     private const string GongEvent = "Play_icejaw_HallowedPath_Gong";
+    private const string LightEvent = GongEvent + "_Light";
+    private const string HeavyEvent = GongEvent + "_Heavy";
     private uint gongBank;
     private bool gongPlayed;
     private string stockGongEvent = string.Empty;
 
     private void ConfigureGongAudio(TrialGongInteraction gong)
     {
-        // The game plays a hit sound before checking activation. Leave weak hits
-        // alone and suppress the heavy clink until the portal opens.
+        // Damage plays its impact before activation. Reserve the first heavy
+        // strike for the replicated portal ring, including Interact.
         gongPlayed = false;
         stockGongEvent = gong.heavyStruckSound;
         gong.heavyStruckSound = string.Empty;
 
-        if (gongBank != 0) return;
+        if (gongBank == 0) LoadGongBank();
+        if (gongBank != 0) gong.lightStruckSound = LightEvent;
+    }
+
+    private void LoadGongBank()
+    {
         try
         {
             using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("HallowedPath.BazaarGong.bnk")
@@ -59,7 +72,7 @@ public sealed partial class Plugin
             (NetworkServer.active && !plugin.ritualPortal)) return;
 
         plugin.gongPlayed = true;
-        gong.heavyStruckSound = plugin.stockGongEvent;
+        gong.heavyStruckSound = plugin.gongBank != 0 ? HeavyEvent : plugin.stockGongEvent;
         try
         {
             if (plugin.gongBank == 0 || Util.PlaySound(GongEvent, gong.gameObject) == 0)
@@ -68,6 +81,65 @@ public sealed partial class Plugin
         catch (Exception ex)
         {
             plugin.Logger.LogWarning($"Could not play Bazaar gong audio. {ex}");
+        }
+    }
+
+    // Vanilla classifies both impact sounds on the server. Change only the
+    // playback calls in that method, leaving the damage and force logic intact.
+    private static IEnumerable<CodeInstruction> ShareGongImpacts(IEnumerable<CodeInstruction> instructions) =>
+        Transpilers.MethodReplacer(instructions,
+            AccessTools.DeclaredMethod(typeof(Util), nameof(Util.PlaySound), new[] { typeof(string), typeof(GameObject) }),
+            AccessTools.DeclaredMethod(typeof(Plugin), nameof(PlayGongImpact)));
+
+    private static uint PlayGongImpact(string sound, GameObject emitter)
+    {
+        if ((sound is LightEvent or HeavyEvent) && !RoR2Application.isInSinglePlayer)
+        {
+            var index = NetworkSoundEventCatalog.FindNetworkSoundEventIndex(sound);
+            if (index != NetworkSoundEventIndex.Invalid)
+            {
+                // Includes the host. The original caller discards the playing ID.
+                EntitySoundManager.EmitSoundServer(index, emitter);
+                return 0;
+            }
+        }
+        return Util.PlaySound(sound, emitter);
+    }
+
+    private static void CollectGongSounds(ContentManager.AddContentPackProviderDelegate add) =>
+        add(new GongSoundProvider());
+
+    private sealed class GongSoundProvider : IContentPackProvider
+    {
+        public string identifier => PluginGuid;
+        private NetworkSoundEventDef[] impacts = Array.Empty<NetworkSoundEventDef>();
+
+        public IEnumerator LoadStaticContentAsync(LoadStaticContentAsyncArgs args)
+        {
+            impacts = new[] { Sound(LightEvent), Sound(HeavyEvent) };
+            args.ReportProgress(1f);
+            yield break;
+        }
+
+        private static NetworkSoundEventDef Sound(string eventName)
+        {
+            var sound = ScriptableObject.CreateInstance<NetworkSoundEventDef>();
+            sound.name = "nse" + eventName;
+            sound.eventName = eventName;
+            return sound;
+        }
+
+        public IEnumerator GenerateContentPackAsync(GetContentPackAsyncArgs args)
+        {
+            args.output.networkSoundEventDefs.Add(impacts);
+            args.ReportProgress(1f);
+            yield break;
+        }
+
+        public IEnumerator FinalizeAsync(FinalizeAsyncArgs args)
+        {
+            args.ReportProgress(1f);
+            yield break;
         }
     }
 

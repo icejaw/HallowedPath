@@ -19,6 +19,8 @@ public sealed partial class Plugin
         Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.Start), nameof(HideRitualGong));
         Patch(typeof(InstantiatePrefabBehavior), nameof(InstantiatePrefabBehavior.InstantiatePrefab), nameof(HideRitualGong));
         Patch(typeof(TrialGongInteraction), "Awake", nameof(ConfigureBazaarGong), postfix: true);
+        Patch(typeof(TrialGongInteraction), nameof(TrialGongInteraction.OnIncomingDamageServer),
+            nameof(ShareGongImpacts), transpiler: true);
         Patch(typeof(TrialGongInteraction), nameof(TrialGongInteraction.GetInteractability), nameof(BazaarInteractability));
         Patch(typeof(GongWaitForInteraction), nameof(GongWaitForInteraction.GetContextString), nameof(BazaarPrompt));
         Patch(typeof(GongRungState), nameof(GongRungState.OnEnter), nameof(PrepareGongPortal));

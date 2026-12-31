@@ -5,6 +5,7 @@ using EntityStates.Missions.ProvidenceBossEncounter;
 using EntityStates.TeleporterCatastrophe.DLC4.Teleporter;
 using HarmonyLib;
 using RoR2;
+using RoR2.ContentManagement;
 using UnityEngine.Networking;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -17,7 +18,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.icejaw.hallowedpath";
     public const string PluginName = "HallowedPath";
-    public const string PluginVersion = "0.15.10";
+    public const string PluginVersion = "0.15.11";
 
     private const string PortalKey = "RoR2/DLC4/iscChampRushExitPortal.asset";
     private static Plugin? instance;
@@ -32,6 +33,8 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void Awake()
     {
+        // Keep the network sound catalog identical even when peers toggle the trial.
+        ContentManager.collectContentPackProviders += CollectGongSounds;
         trace = Config.Bind("Diagnostics", "TraceProgression", true,
             "Log host stage, exit and boss events. Restart after changing this setting.").Value;
         bool enableRoute = Config.Bind("Progression", "BossExits", true,
@@ -94,6 +97,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        ContentManager.collectContentPackProviders -= CollectGongSounds;
         DirectorCardCategorySelection.calcCardWeight -= ScaleReliquaryWeight;
         BossGroup.onBossGroupDefeatedServer -= OnBossGroupDefeated;
         Run.onRunSetRuleBookGlobal -= OnRulesApplied;

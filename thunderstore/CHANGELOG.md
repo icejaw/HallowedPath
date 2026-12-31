@@ -1,3 +1,8 @@
+# 0.15.11
+
+- Light hits on the Bazaar gong now make a short metallic clink. Strong hits after activation play a shorter gong tone. Both sounds play on every hit with no cooldown.
+- The full ring still plays once when the portal opens. The damage threshold is unchanged. Use the same version on all players for co-op sound.
+
 # 0.15.10
 
 - Added a soft stereo swell to the Bazaar gong’s ring. The initial strike, 5 dB boost and vanilla hit threshold are unchanged.
