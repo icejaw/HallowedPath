@@ -1,3 +1,7 @@
+# 0.15.12
+
+- Both Bazaar gong hits have a clearer initial strike and ring out longer. Light hits last 0.88 seconds and strong hits after activation last 1.65 seconds. Rapid hits still have no cooldown. The portal activation sound is unchanged.
+
 # 0.15.11
 
 - Light hits on the Bazaar gong now make a short metallic clink. Strong hits after activation play a shorter gong tone. Both sounds play on every hit with no cooldown.

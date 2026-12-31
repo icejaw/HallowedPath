@@ -307,7 +307,7 @@ Check(bank.AsSpan().StartsWith("BKHD"u8) && U32(8) == 150 &&
       bank.AsSpan(bankData).StartsWith("DATA"u8) && bank.AsSpan(hirc).StartsWith("HIRC"u8) &&
       U32(hirc + 8) == 9 && NextChunk(hirc) == bank.Length, "Three Wwise sources, actions and events");
 int record = hirc + 12, mediaEntry = didx + 8;
-foreach (var (sound, frames, gain) in new[] { (ring, 285120, 5f), (ring + "_Light", 20160, 0f), (ring + "_Heavy", 51840, 0f) })
+foreach (var (sound, frames, gain) in new[] { (ring, 285120, 5f), (ring + "_Light", 42240, 0f), (ring + "_Heavy", 79200, 0f) })
 {
     int source = record;
     int action = checked(source + 5 + (int)U32(source + 1));

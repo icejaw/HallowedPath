@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.11 · Bazaar gong impacts**
+**0.15.12 · More resonant gong hits**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
@@ -49,9 +49,9 @@ stages, but visiting one no longer opens a route to the bosses. With
 `StageTwoTrial` enabled, gongs are absent everywhere else. On Bazaar visits
 without a gong, the platform and both braziers are absent too.
 Hit the gong with a strong attack or press Interact to open the portal.
-The deep gong rings once for the party. Light hits make a short metallic
-clink before or after activation. Strong hits after activation give a
-shorter gong tone. Each hit plays immediately, even during rapid fire.
+The deep gong rings once for the party. Light hits give a quick metallic tap with
+a 0.88-second ring. Strong hits after activation ring for 1.65 seconds.
+Each hit plays immediately, even during rapid fire.
 
 ## The Wake and Concept Reliquaries
 
@@ -136,9 +136,9 @@ Left Alt + backtick** and enter one command as host.
 
 With `StageTwoTrial` enabled, enter `hp_bazaar` to visit the Bazaar Between
 Time with two stage clears. The command leaves gear, level and time alone.
-Try a weak hit first, then a strong attack. Listen for a light clink,
+Try a weak hit first, then a strong attack. Listen for a light tap,
 then one full ring without an extra impact. Alternate weak and strong hits
-after activation and try rapid fire. Check that the clink and shorter gong
+after activation and try rapid fire. Check that both impact sounds
 play on both peers without restarting the full ring. On another visit,
 try Interact for the same single activation ring.
 The regular exit and Seers offer Stage 3 as usual. The Ritual Portal

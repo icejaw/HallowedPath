@@ -64,6 +64,6 @@ def bank(paths):
 
 if __name__ == "__main__":
     if len(sys.argv) != 4:
-        raise SystemExit("Usage: gong_bank.py Basilica.wav Light-Clink.wav Damped-Gong.wav")
+        raise SystemExit("Usage: gong_bank.py Basilica.wav Light.wav Heavy.wav")
     target = Path(__file__).resolve().parents[1] / "src/HallowedPath/BazaarGong.bnk"
     target.write_bytes(bank(sys.argv[1:]))
