@@ -1,6 +1,6 @@
 # Hallowed Path
 
-**0.15.12 · More resonant gong hits**
+**0.15.13 · Bronze gong impacts**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
 On Stage 2, activate the Shrine of Descent before starting the teleporter.
