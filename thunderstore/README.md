@@ -1,5 +1,7 @@
 # Hallowed Path
 
+> **In testing · 0.15.14** — This pre-release may contain bugs. Use a separate profile and [report issues on GitHub](https://github.com/icejaw/HallowedPath/issues) with your mod list and steps to reproduce.
+
 **0.15.14 · Deeper gong strikes and shotgun feedback**
 
 Start a normal-order Classic or Eclipse run with Hallowed Concepts enabled.
@@ -205,7 +207,9 @@ The build includes movement, a Hopoo Feather, healing, missiles and both
 bands. It preserves existing items and equipment. Use a fresh run for each
 test. The command skips shrine entry and leaves both boss fights intact.
 
-## Testing
+## Installation and testing
+
+Install **HallowedPath** with r2modman or Thunderstore Mod Manager, accept the dependencies and launch the game modded.
 
 Use an isolated BepInExPack profile with Hallowed Concepts enabled in
 standard-order Classic or Eclipse. For co-op testing, use matching builds

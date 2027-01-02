@@ -1,5 +1,7 @@
 # Hallowed Path
 
+> **In testing · 0.15.14** — This pre-release may contain bugs. Use a separate profile and [report issues on GitHub](https://github.com/icejaw/HallowedPath/issues) with your mod list and steps to reproduce.
+
 A BepInEx mod project for an optional Hallowed Concepts route in Risk of Rain 2.
 
 **0.15.14 · Deeper gong strikes and shotgun feedback**
